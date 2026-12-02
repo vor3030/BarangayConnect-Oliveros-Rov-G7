@@ -1,0 +1,101 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ report.reference_code }} | Barangay Connect{% endblock %}
+{% block breadcrumb %}{{ report.reference_code }}{% endblock %}
+{% block content %}
+<a class="doc-back-link" href="{% if user.is_staff %}{% url 'concerns:manage_list' %}{% else %}{% url 'concerns:list' %}{% endif %}">
+  {% include 'accounts/ui_icon.html' with name='arrow-left' %}
+  {% if user.is_staff %}Back to concern reports queue{% else %}Back to community concerns{% endif %}
+</a>
+
+<div class="doc-page-header">
+  <div>
+    <h1>{{ report.category }}</h1>
+    <p>Reference <strong>{{ report.reference_code }}</strong> · Submitted {{ report.created_at|date:"M j, Y · g:i A" }}</p>
+  </div>
+  <div class="actions">
+    <span class="status-badge status-{{ report.status_slug }}">{{ report.status }}</span>
+    {% if user.is_staff %}
+      <a class="button button-sm" href="{% url 'concerns:review' report.pk %}">Review &amp; update status</a>
+    {% elif report.is_editable_by_resident %}
+      <a class="button button-secondary button-sm" href="{% url 'concerns:update' report.pk %}">Edit report</a>
+      <a class="button button-danger button-sm" href="{% url 'concerns:delete' report.pk %}">Cancel report</a>
+    {% endif %}
+  </div>
+</div>
+
+<section class="card doc-tracker-card" aria-label="Real-time resolution tracker">
+  <div class="doc-tracker-header">
+    <h2>Real-time resolution status</h2>
+    <span class="doc-meta-date">Last updated {{ report.updated_at|date:"M j, Y · g:i A" }}</span>
+  </div>
+  <ol class="doc-stepper">
+    {% for step in status_steps %}
+      <li class="doc-step doc-step-{{ step.state }} doc-step-tone-{{ step.tone }}"{% if step.state == 'current' %} aria-current="step"{% endif %}>
+        <span class="sr-only">{% if step.state == 'done' %}Completed: {% elif step.state == 'current' %}Current step: {% elif step.state == 'rejected' %}Dismissed: {% else %}Upcoming: {% endif %}</span>
+        <span class="doc-step-label">
+          <span class="doc-step-dot" aria-hidden="true"></span>
+          {{ step.label }}
+        </span>
+        <p>{{ step.detail }}</p>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<div class="doc-split-layout">
+  <section class="card">
+    <h2>Concern details &amp; photo evidence</h2>
+    <div class="detail-row"><span>Reference code</span><strong class="doc-ref" translate="no">{{ report.reference_code }}</strong></div>
+    <div class="detail-row"><span>Category</span><strong>{{ report.category }}</strong></div>
+    <div class="detail-row"><span>Location tag</span><strong>{{ report.location_tag }}</strong></div>
+    <div class="detail-row"><span>Status</span><strong>{{ report.status }}</strong></div>
+    <div class="detail-row"><span>Reported by</span><strong>{{ report.user.get_full_name }} ({{ report.user.email }})</strong></div>
+    <div class="detail-row"><span>Description</span><strong>{{ report.description }}</strong></div>
+    {% if report.reviewed_by %}
+      <div class="detail-row"><span>Handled by</span><strong>{{ report.reviewed_by.get_full_name }}</strong></div>
+    {% endif %}
+    {% if report.resolved_at %}
+      <div class="detail-row"><span>Resolved at</span><strong>{{ report.resolved_at|date:"M j, Y · g:i A" }}</strong></div>
+    {% endif %}
+
+    <figure class="concern-photo-frame">
+      <img src="{% url 'concerns:photo' report.pk %}" alt="Photo evidence submitted for {{ report.reference_code }} at {{ report.location_tag }}" loading="lazy" decoding="async">
+      <figcaption class="concern-photo-caption">
+        <span>Location: {{ report.location_tag }}</span>
+        <a href="{% url 'concerns:photo' report.pk %}" target="_blank" rel="noopener">Open full image</a>
+      </figcaption>
+    </figure>
+
+    {% if report.staff_remarks %}
+      <div class="doc-remarks-box{% if report.status == 'Dismissed' %} is-rejected{% endif %}">
+        <h3>Barangay staff remarks</h3>
+        <p>{{ report.staff_remarks }}</p>
+      </div>
+    {% elif not user.is_staff and not report.is_editable_by_resident %}
+      <p class="muted doc-lock-note">This concern report is being processed or closed and can no longer be edited or cancelled.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Activity history</h2>
+    {% if status_logs %}
+      <ol class="doc-timeline">
+        {% for entry in status_logs %}
+          <li>
+            <div class="doc-timeline-top">
+              <span class="status-badge status-{{ entry.new_status|slugify }}">{{ entry.new_status }}</span>
+              <time datetime="{{ entry.changed_at|date:'c' }}">{{ entry.changed_at|date:"M j, Y · g:i A" }}</time>
+            </div>
+            {% if entry.note %}<p>{{ entry.note }}</p>{% endif %}
+            {% if entry.changed_by %}
+              <div class="doc-timeline-actor">{{ entry.changed_by.get_full_name }} · {{ entry.changed_by.role_label }}</div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No status updates recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Cancel {{ report.reference_code }} | Barangay Connect{% endblock %}
+{% block breadcrumb %}Cancel {{ report.reference_code }}{% endblock %}
+{% block content %}
+<a class="doc-back-link" href="{% url 'concerns:detail' report.pk %}">
+  {% include 'accounts/ui_icon.html' with name='arrow-left' %}
+  Back to report {{ report.reference_code }}
+</a>
+
+<section class="card doc-confirm-card">
+  <h1>Cancel this concern report?</h1>
+  <p class="muted">Cancelling permanently removes this pending concern report and its attached photo. You can submit a new report anytime later.</p>
+
+  <div class="doc-confirm-summary">
+    <div class="detail-row"><span>Reference code</span><strong class="doc-ref" translate="no">{{ report.reference_code }}</strong></div>
+    <div class="detail-row"><span>Category</span><strong>{{ report.category }}</strong></div>
+    <div class="detail-row"><span>Location tag</span><strong>{{ report.location_tag }}</strong></div>
+    <div class="detail-row"><span>Description</span><strong>{{ report.description|truncatechars:140 }}</strong></div>
+    <div class="detail-row"><span>Submitted</span><strong>{{ report.created_at|date:"M j, Y · g:i A" }}</strong></div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="actions">
+      <button class="button button-danger-solid" type="submit">
+        {% include 'accounts/ui_icon.html' with name='trash' %}
+        Yes, cancel report
+      </button>
+      <a class="button button-secondary" href="{% url 'concerns:detail' report.pk %}">Keep report</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

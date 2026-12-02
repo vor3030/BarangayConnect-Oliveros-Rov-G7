@@ -1,0 +1,92 @@
+/* Barangay Connect — Community Concern Reporting Module (CIT-U Maroon & Gold) */
+
+.status-in-progress {
+  background: var(--bc-maroon-soft);
+  border-color: var(--bc-maroon-border);
+  color: var(--bc-maroon);
+}
+.status-in-progress::before { background: var(--bc-maroon); }
+
+.status-resolved {
+  background: var(--bc-maroon);
+  border-color: var(--bc-maroon);
+  color: #ffffff;
+}
+.status-resolved::before { background: var(--bc-gold); }
+
+.status-dismissed {
+  background: var(--bc-error-bg);
+  border-color: var(--bc-error-border);
+  color: var(--bc-error);
+}
+.status-dismissed::before { background: var(--bc-error); }
+
+.concern-photo-frame {
+  margin-top: 1.1rem;
+  border: 1px solid var(--bc-border);
+  border-radius: var(--bc-control-radius);
+  overflow: hidden;
+  background: var(--bc-inset);
+}
+.concern-photo-frame img {
+  display: block;
+  width: 100%;
+  max-height: 24rem;
+  object-fit: cover;
+  background: var(--bc-inset);
+}
+.concern-photo-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .65rem .9rem;
+  font-size: .84rem;
+  color: var(--bc-muted);
+  border-top: 1px solid var(--bc-border);
+  background: var(--bc-surface);
+}
+.concern-photo-caption a {
+  font-weight: 650;
+  text-decoration: none;
+}
+.concern-photo-caption a:hover {
+  text-decoration: underline;
+}
+
+.concern-location-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--bc-ink);
+}
+.concern-location-pill .ui-icon {
+  width: .95rem;
+  height: .95rem;
+  color: var(--bc-maroon);
+}
+
+.concern-current-photo {
+  margin: .75rem 0 1.15rem;
+  padding: .85rem;
+  border: 1px solid var(--bc-border);
+  border-radius: var(--bc-control-radius);
+  background: var(--bc-background);
+}
+.concern-current-photo p {
+  margin: 0 0 .55rem;
+  font-size: .84rem;
+  font-weight: 650;
+  color: var(--bc-ink);
+}
+.concern-current-photo img {
+  display: block;
+  max-width: 16rem;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--bc-control-radius) - 2px);
+  border: 1px solid var(--bc-border);
+}

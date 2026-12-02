@@ -1,0 +1,53 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{% if is_edit %}Edit {{ report.reference_code }}{% else %}Report a community concern{% endif %} | Barangay Connect{% endblock %}
+{% block breadcrumb %}{% if is_edit %}Edit {{ report.reference_code }}{% else %}Report a concern{% endif %}{% endblock %}
+{% block content %}
+<a class="doc-back-link" href="{% if is_edit %}{% url 'concerns:detail' report.pk %}{% else %}{% url 'concerns:list' %}{% endif %}">
+  {% include 'accounts/ui_icon.html' with name='arrow-left' %}
+  {% if is_edit %}Back to report {{ report.reference_code }}{% else %}Back to community concerns{% endif %}
+</a>
+
+<div class="doc-page-header">
+  <div>
+    <h1>{% if is_edit %}Edit report {{ report.reference_code }}{% else %}Report a community concern{% endif %}</h1>
+    <p>{% if is_edit %}Update your report details or replace the photo while this concern is still Pending review.{% else %}Include a clear description, location tag, and photo attachment so barangay staff can verify and respond quickly.{% endif %}</p>
+  </div>
+</div>
+
+<div class="doc-split-layout">
+  <section class="card">
+    {% if is_edit %}
+      <div class="concern-current-photo">
+        <p>Current attached photo</p>
+        <img src="{% url 'concerns:photo' report.pk %}" alt="Attached photo for {{ report.reference_code }}" loading="lazy" decoding="async">
+      </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" novalidate data-warn-unsaved>
+      {% csrf_token %}
+      {% include 'accounts/form_fields.html' %}
+      <div class="actions">
+        <button class="button" type="submit" data-pending-label="{% if is_edit %}Saving changes…{% else %}Submitting report…{% endif %}">{% if is_edit %}Save changes{% else %}Submit report{% endif %}</button>
+        <a class="button button-secondary" href="{% if is_edit %}{% url 'concerns:detail' report.pk %}{% else %}{% url 'concerns:list' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="card doc-guide-card">
+    <h2>Submission requirements</h2>
+    <ul class="doc-guide-list">
+      <li>Every report requires a <strong>clear description</strong>, a <strong>location tag</strong>, and <strong>at least one photo</strong> (JPG, PNG, or WebP up to 5 MB).</li>
+      <li>New reports start as <strong>Pending</strong> and move to <strong>In Progress</strong>, <strong>Resolved</strong>, or <strong>Dismissed</strong> once reviewed by barangay staff.</li>
+      <li>You can edit or cancel a report while it is still <strong>Pending</strong>. Once staff begin action, details are locked for audit tracking.</li>
+      <li>For life-threatening emergencies, contact emergency hotlines directly in addition to logging an online report.</li>
+    </ul>
+    <hr class="doc-guide-divider">
+    <h2>Reporter details on file</h2>
+    <div class="detail-row"><span>Full name</span><strong>{{ user.get_full_name }}</strong></div>
+    <div class="detail-row"><span>Email</span><strong>{{ user.email }}</strong></div>
+    <div class="detail-row"><span>Contact number</span><strong>{{ user.contact_number|default:"Not provided yet" }}</strong></div>
+    <div class="card-actions">
+      <a class="button button-secondary button-sm" href="{% url 'edit_profile' %}">Update profile details</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}
