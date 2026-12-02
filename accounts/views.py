@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
@@ -28,6 +29,10 @@ class AccountLoginView(LoginView):
     redirect_authenticated_user = True
 
     def get_success_url(self):
+        redirect_to = self.get_redirect_url()
+        admin_prefix = f"/{settings.ADMIN_URL_PREFIX}"
+        if redirect_to and redirect_to.startswith(admin_prefix) and self.request.user.is_superuser:
+            return redirect_to
         return reverse("dashboard")
 
 

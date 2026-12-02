@@ -1,7 +1,10 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect
 
 from .forms import AdminUserChangeForm, LoginForm, RegistrationForm
+from .middleware import is_admin_portal_user
 from .models import User
 
 
@@ -38,6 +41,16 @@ class AccountAdmin(UserAdmin):
     )
 
 
+def _role_based_admin_login(request, extra_context=None):
+    if not request.user.is_authenticated:
+        return redirect("login")
+    if not is_admin_portal_user(request.user):
+        raise PermissionDenied
+    return redirect("admin:index")
+
+
 admin.site.site_header = "Barangay Connect administration"
 admin.site.login_form = LoginForm
 admin.site.index_title = "Barangay administration"
+admin.site.has_permission = lambda request: is_admin_portal_user(request.user)
+admin.site.login = _role_based_admin_login

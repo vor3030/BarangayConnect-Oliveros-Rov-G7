@@ -184,18 +184,57 @@ class AccountTests(TestCase):
         self.assertIsNone(async_to_sync(aauthenticate)(username=user.email, password=self.password))
         self.assertTrue(self.client.login(username=user.username, password=self.password))
 
-    def test_admin_login_accepts_username(self):
-        user = User.objects.create_superuser(
+    def test_admin_panel_uses_unified_login_and_strict_role_based_access(self):
+        resident = self.make_user("maria", staff=False)
+        staff = self.make_user("staff", staff=True)
+        superuser = User.objects.create_superuser(
             username="operator", email="operator@example.com", full_name="Operator",
             password=self.password,
         )
-        response = self.client.get(reverse("admin:login"))
-        self.assertContains(response, "Email or username")
-        response = self.client.post(reverse("admin:login"), {
-            "username": user.username, "password": self.password, "next": reverse("admin:index"),
-        })
-        self.assertRedirects(response, reverse("admin:index"))
-        self.assertEqual(self.client.session[SESSION_KEY], str(user.pk))
+
+        # Anonymous users never see /admin/login/; they redirect to unified /login/
+        self.assertRedirects(self.client.get("/admin"), f"{reverse('login')}?next=/admin/")
+        self.assertRedirects(self.client.get(reverse("admin:index")), f"{reverse('login')}?next=/admin/")
+        self.assertRedirects(self.client.get(reverse("admin:login")), reverse("login"))
+
+        # Residents receive 403 on all /admin/ endpoints and cannot use next=/admin/
+        self.client.force_login(resident)
+        for url in ("/admin", reverse("admin:index"), reverse("admin:login")):
+            with self.subTest(role="resident", url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 403)
+                self.assertContains(response, "Access denied", status_code=403)
+        self.client.logout()
+        res_login = self.client.post(
+            reverse("login"),
+            {"username": resident.username, "password": self.password, "next": "/admin/"},
+            follow=True,
+        )
+        self.assertEqual(res_login.request["PATH_INFO"], reverse("resident_dashboard"))
+
+        # Non-superuser staff receive 403 on /admin/ and land on /dashboard/admin/ when next=/admin/
+        self.client.force_login(staff)
+        for url in ("/admin", reverse("admin:index"), reverse("admin:login")):
+            with self.subTest(role="staff", url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.logout()
+        staff_login = self.client.post(
+            reverse("login"),
+            {"username": staff.username, "password": self.password, "next": "/admin/"},
+            follow=True,
+        )
+        self.assertEqual(staff_login.request["PATH_INFO"], reverse("admin_dashboard"))
+
+        # Superuser signing in via unified /login/ with username & next=/admin/ enters /admin/
+        self.client.logout()
+        super_login = self.client.post(
+            reverse("login"),
+            {"username": superuser.username, "password": self.password, "next": reverse("admin:index")},
+        )
+        self.assertRedirects(super_login, reverse("admin:index"))
+        self.assertEqual(self.client.session[SESSION_KEY], str(superuser.pk))
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+        self.assertRedirects(self.client.get(reverse("admin:login")), reverse("admin:index"))
 
     def test_profile_is_private_and_updates_only_allowed_fields(self):
         resident = self.make_user("maria")

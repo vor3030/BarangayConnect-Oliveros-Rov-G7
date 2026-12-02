@@ -127,5 +127,6 @@ This repository includes a two-stage [Dockerfile](Dockerfile) (Node.js frontend 
    - `DATABASE_URL`: your staging PostgreSQL connection URL (for **Supabase**, use the IPv4 **Session Pooler** connection string on port `5432`, not the IPv6-only direct host), **or** set `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT`
    - `POSTGRES_SSLMODE`: `require`
    - `DJANGO_ALLOWED_HOSTS` / `DJANGO_CSRF_TRUSTED_ORIGINS`: optional for Render's default `*.onrender.com` URL (auto-configured from `RENDER_EXTERNAL_HOSTNAME`); set them if you attach a custom domain.
+   - `DJANGO_ADMIN_URL`: optional custom Django Admin path prefix (defaults to `admin/`; set a private path such as `console-9a2f/` to return `404` at `/admin`). Note that Django Admin is strictly restricted to authenticated superusers via the unified `/login/` flow (non-superusers receive `403`).
 4. Deploy. On startup, the container runs `python manage.py migrate --noinput` and starts Gunicorn on `$PORT`.
 5. Create an Admin superuser once against your staging database (Render's free plan does not include an interactive Shell tab, so run `manage.py createsuperuser` from your machine pointed temporarily at the staging `DATABASE_URL`).
