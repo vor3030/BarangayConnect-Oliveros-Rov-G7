@@ -75,7 +75,7 @@ Apply database migrations, create an Admin superuser, and start the development 
 
 ## Interactive Frontend
 
-The frontend uses Django templates and plain JavaScript (no React), styled with a forest green, sand beige, and muted terracotta design system (see [docs/design-system.md](docs/design-system.md)). The build bundles Three.js, GSAP, Motion, Alpine.js, Chart.js, Lottie, and locally hosted Manrope and Lora fonts. Forms, navigation, status filters, and document workflows remain fully usable without JavaScript and respect reduced-motion preferences.
+The frontend uses server-rendered Django templates, plain CSS, and lightweight JavaScript (no React), styled with a bright daylight **CIT University Maroon & Gold** civic design system (see [DESIGN.md](DESIGN.md) and [docs/design-system.md](docs/design-system.md)). The `esbuild` pipeline bundles only `Alpine.js`, `Chart.js` (lazy-loaded on the Admin dashboard), and the self-hosted `Manrope Variable` font. Forms, navigation, status filters, and document workflows remain fully usable without JavaScript and respect `prefers-reduced-motion`.
 
 ## Verification & Tests
 
