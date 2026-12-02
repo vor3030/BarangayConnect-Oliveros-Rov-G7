@@ -65,6 +65,14 @@ export function mountInteractions() {
     });
   }
 
+  // Declarative CSP-safe handlers (no inline onclick/onchange attributes)
+  for (const button of document.querySelectorAll("[data-print-page]")) {
+    button.addEventListener("click", () => window.print());
+  }
+  for (const control of document.querySelectorAll("[data-auto-submit]")) {
+    control.addEventListener("change", () => control.form?.requestSubmit());
+  }
+
   document.querySelector("[data-error-summary]")?.focus({ preventScroll: false });
   document.documentElement.dataset.interactionsReady = "true";
 }
