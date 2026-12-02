@@ -90,10 +90,10 @@
           <tbody>
             {% for row in doc_type_rows %}
               <tr>
-                <td><strong>{{ row.label }}</strong></td>
-                <td class="doc-ref">{{ row.total }}</td>
-                <td>{{ row.pending }}</td>
-                <td>{{ row.completed }}</td>
+                <td data-label="Document type"><strong>{{ row.label }}</strong></td>
+                <td class="doc-ref" data-label="Total">{{ row.total }}</td>
+                <td data-label="Pending">{{ row.pending }}</td>
+                <td data-label="Completed">{{ row.completed }}</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -122,8 +122,8 @@
           <tbody>
             {% for row in registration_trend_rows %}
               <tr>
-                <td><strong>{{ row.label }}</strong></td>
-                <td class="doc-ref">{{ row.count }}</td>
+                <td data-label="Month"><strong>{{ row.label }}</strong></td>
+                <td class="doc-ref" data-label="New residents">{{ row.count }}</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -180,10 +180,10 @@
           <tbody>
             {% for row in concern_category_rows %}
               <tr>
-                <td><strong>{{ row.label }}</strong></td>
-                <td class="doc-ref">{{ row.total }}</td>
-                <td>{{ row.resolved }}</td>
-                <td>{{ row.pending|add:row.in_progress }}</td>
+                <td data-label="Category"><strong>{{ row.label }}</strong></td>
+                <td class="doc-ref" data-label="Total">{{ row.total }}</td>
+                <td data-label="Resolved">{{ row.resolved }}</td>
+                <td data-label="Open">{{ row.pending|add:row.in_progress }}</td>
               </tr>
             {% endfor %}
           </tbody>
