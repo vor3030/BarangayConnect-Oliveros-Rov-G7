@@ -1,0 +1,29 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ announcement.title }} | Barangay Connect{% endblock %}
+{% block breadcrumb %}Announcement{% endblock %}
+{% block content %}
+<a class="doc-back-link" href="{% url 'announcements:list' %}">
+  {% include 'accounts/ui_icon.html' with name='arrow-left' %}
+  Back to announcements
+</a>
+
+<article class="card announcement-card{% if announcement.category == 'Emergency Advisory' %} is-emergency{% elif announcement.is_pinned %} is-pinned{% endif %}">
+  <div class="announcement-meta">
+    {% if announcement.is_pinned %}<span class="announcement-badge is-pin">Pinned</span>{% endif %}
+    <span class="announcement-badge{% if announcement.category == 'Emergency Advisory' %} is-emergency{% endif %}">{{ announcement.category }}</span>
+    <time datetime="{{ announcement.posted_at|date:'c' }}">Published {{ announcement.posted_at|date:"M j, Y · g:i A" }}</time>
+    {% if announcement.author %}<span>By {{ announcement.author.get_full_name }} ({{ announcement.author.role_label }})</span>{% endif %}
+  </div>
+  <h1>{{ announcement.title }}</h1>
+  <p class="announcement-body">{{ announcement.content }}</p>
+  <div class="announcement-card-footer">
+    <span class="doc-meta-date">Last updated {{ announcement.updated_at|date:"M j, Y · g:i A" }}</span>
+    {% if user.is_staff %}
+      <div class="actions">
+        <a class="button button-secondary button-sm" href="{% url 'announcements:update' announcement.pk %}">Edit announcement</a>
+        <a class="button button-danger button-sm" href="{% url 'announcements:delete' announcement.pk %}">Remove</a>
+      </div>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

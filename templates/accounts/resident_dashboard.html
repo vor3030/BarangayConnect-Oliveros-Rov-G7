@@ -9,7 +9,7 @@
   </div>
   <div class="portal-header-actions">
     <a class="button" href="{% url 'documents:create' %}">{% include 'accounts/ui_icon.html' with name='plus' %}Request a document</a>
-    <a class="button button-secondary" href="{% url 'profile' %}">My profile</a>
+    <a class="button button-secondary" href="{% url 'concerns:create' %}">{% include 'accounts/ui_icon.html' with name='flag' %}Report a concern</a>
   </div>
 </header>
 
@@ -102,6 +102,68 @@
     </div>
   {% else %}
     <p class="muted">You have not submitted any document requests yet. Select <strong>New request</strong> to get started.</p>
+  {% endif %}
+</section>
+
+<section class="card doc-dashboard-card">
+  <div class="doc-dashboard-header">
+    <div>
+      <h2>Recent community concerns</h2>
+      <p class="muted">Track photo-verified neighborhood issues you have reported to barangay staff ({{ concern_counts.total_concerns }} total).</p>
+    </div>
+    <div class="actions">
+      <a class="button button-secondary button-sm" href="{% url 'concerns:list' %}">View all concerns</a>
+      <a class="button button-sm" href="{% url 'concerns:create' %}">Report concern</a>
+    </div>
+  </div>
+  {% if recent_concerns %}
+    <ul class="doc-mini-list">
+      {% for item in recent_concerns %}
+        <li class="doc-mini-item">
+          <div class="doc-mini-info">
+            <a href="{% url 'concerns:detail' item.pk %}">{{ item.category }} — {{ item.location_tag|truncatechars:45 }}</a>
+            <span class="doc-mini-meta"><span translate="no">{{ item.reference_code }}</span> — {{ item.description|truncatechars:70 }} ({{ item.created_at|date:"M j, Y" }})</span>
+          </div>
+          <div class="doc-mini-right">
+            <span class="status-badge status-{{ item.status_slug }}">{{ item.status }}</span>
+            <a class="button button-secondary button-sm" href="{% url 'concerns:detail' item.pk %}">Track</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">You have not filed any community concern reports yet. Select <strong>Report concern</strong> to attach a photo and location tag.</p>
+  {% endif %}
+</section>
+
+<section class="card doc-dashboard-card">
+  <div class="doc-dashboard-header">
+    <div>
+      <h2>Latest barangay announcements</h2>
+      <p class="muted">Official community notices, office schedules, and advisories from barangay officials.</p>
+    </div>
+    <div class="actions">
+      <a class="button button-secondary button-sm" href="{% url 'announcements:list' %}">All announcements</a>
+      <a class="button button-secondary button-sm" href="{% url 'announcements:notifications' %}">Notifications{% if unread_notification_count %} ({{ unread_notification_count }}){% endif %}</a>
+    </div>
+  </div>
+  {% if latest_announcements %}
+    <ul class="doc-mini-list">
+      {% for notice in latest_announcements %}
+        <li class="doc-mini-item">
+          <div class="doc-mini-info">
+            <a href="{% url 'announcements:detail' notice.pk %}">{{ notice.title }}</a>
+            <span class="doc-mini-meta">{{ notice.category }} — {{ notice.content|truncatechars:85 }} ({{ notice.posted_at|date:"M j, Y" }})</span>
+          </div>
+          <div class="doc-mini-right">
+            {% if notice.is_pinned %}<span class="announcement-badge is-pin">Pinned</span>{% endif %}
+            <a class="button button-secondary button-sm" href="{% url 'announcements:detail' notice.pk %}">Read</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No barangay announcements have been posted yet.</p>
   {% endif %}
 </section>
 

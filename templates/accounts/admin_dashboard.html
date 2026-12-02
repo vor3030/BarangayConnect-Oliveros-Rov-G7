@@ -10,6 +10,7 @@
   <div class="portal-header-actions">
     <a class="button" href="{% url 'documents:manage_list' %}?status=Pending">Pending queue ({{ request_counts.pending_requests }})</a>
     <a class="button button-secondary" href="{% url 'documents:manage_list' %}">Open full request queue</a>
+    <a class="button button-secondary" href="{% url 'concerns:manage_list' %}?status=Pending">Concerns ({{ concern_counts.pending_concerns }} pending)</a>
   </div>
 </header>
 
@@ -124,11 +125,12 @@
   </section>
 
   <section class="card community-note">
-    <h2>Staff account &amp; profile</h2>
-    <p>Keep your barangay official profile details current so residents know who verified and processed their document requests.</p>
+    <h2>Governance tools &amp; staff profile</h2>
+    <p>Explore analytics charts, review the digital activity logbook, or keep your official profile details current.</p>
     <div class="card-actions">
-      <a class="button button-sm" href="{% url 'profile' %}">View profile</a>
-      <a class="button button-secondary button-sm" href="{% url 'edit_profile' %}">Edit profile</a>
+      <a class="button button-sm" href="{% url 'analytics:dashboard' %}">Analytics</a>
+      <a class="button button-secondary button-sm" href="{% url 'records:list' %}">Records log</a>
+      <a class="button button-secondary button-sm" href="{% url 'profile' %}">My profile</a>
     </div>
   </section>
 </div>

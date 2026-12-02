@@ -50,6 +50,18 @@ class AccountsBrowserTests(StaticLiveServerTestCase):
         expect(page.get_by_role("heading", name="Barangay services, ready when you need them.")).to_be_visible()
         expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_enabled()
         self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
+        icon_offsets = page.evaluate("""() => [...document.querySelectorAll('.auth-guide-icon')].map(box => {
+            const b = box.getBoundingClientRect();
+            const s = box.querySelector('svg').getBoundingClientRect();
+            return {
+                dx: Math.abs((b.left + b.width / 2) - (s.left + s.width / 2)),
+                dy: Math.abs((b.top + b.height / 2) - (s.top + s.height / 2)),
+            };
+        })""")
+        self.assertEqual(len(icon_offsets), 3)
+        for offset in icon_offsets:
+            self.assertLessEqual(offset["dx"], 1.0)
+            self.assertLessEqual(offset["dy"], 1.0)
         self.capture(page, "login-desktop")
         self.assertEqual(errors, [])
 

@@ -1,0 +1,36 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Remove {{ report.reference_code }} | Barangay Connect{% endblock %}
+{% block breadcrumb %}Remove {{ report.reference_code }}{% endblock %}
+{% block content %}
+<a class="doc-back-link" href="{% url 'concerns:review' report.pk %}">
+  {% include 'accounts/ui_icon.html' with name='arrow-left' %}
+  Back to review {{ report.reference_code }}
+</a>
+
+<section class="card doc-confirm-card">
+  <h1>Remove dismissed concern report?</h1>
+  <p class="muted">Removing this dismissed concern report permanently deletes the record, attached photo, and status log. In Progress and Resolved reports remain protected for audit and analytics.</p>
+
+  <div class="doc-confirm-summary">
+    <div class="detail-row"><span>Reference code</span><strong class="doc-ref" translate="no">{{ report.reference_code }}</strong></div>
+    <div class="detail-row"><span>Resident</span><strong>{{ report.user.get_full_name }} ({{ report.user.email }})</strong></div>
+    <div class="detail-row"><span>Category</span><strong>{{ report.category }}</strong></div>
+    <div class="detail-row"><span>Location tag</span><strong>{{ report.location_tag }}</strong></div>
+    <div class="detail-row"><span>Status</span><strong>{{ report.status }}</strong></div>
+    {% if report.staff_remarks %}
+      <div class="detail-row"><span>Dismissal remarks</span><strong>{{ report.staff_remarks }}</strong></div>
+    {% endif %}
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="actions">
+      <button class="button button-danger-solid" type="submit">
+        {% include 'accounts/ui_icon.html' with name='trash' %}
+        Yes, remove record
+      </button>
+      <a class="button button-secondary" href="{% url 'concerns:review' report.pk %}">Keep record</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

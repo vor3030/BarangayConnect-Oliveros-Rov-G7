@@ -10,8 +10,13 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
+from announcements.models import Announcement
+from concerns.models import ConcernReport
+from concerns.views import summarize_concerns
 from documents.models import DocumentRequest
 from documents.views import summarize_requests
+from records.models import ActivityLog
+from records.services import record_activity
 
 from .forms import LoginForm, ProfileForm, RegistrationForm
 from .models import ProfilePhoto, User
@@ -71,6 +76,15 @@ def register(request):
         return redirect("dashboard")
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if form.is_valid() and save_account_form(form):
+        new_account = form.instance
+        record_activity(
+            new_account,
+            module=ActivityLog.Module.ACCOUNTS,
+            action=ActivityLog.Action.REGISTERED,
+            target_reference=new_account.username,
+            summary=f"Resident account registered ({new_account.email}).",
+            new_state="Active",
+        )
         messages.success(request, "Your account was created. Sign in with your email or username.")
         return redirect("login")
     return render(request, "accounts/register.html", {"form": form})
@@ -90,10 +104,18 @@ def resident_dashboard(request):
     resident_requests = DocumentRequest.objects.filter(user=request.user).select_related(
         "reviewed_by"
     )
+    resident_concerns = (
+        ConcernReport.objects.filter(user=request.user)
+        .select_related("reviewed_by")
+        .defer("photo_data")
+    )
     context = {
         **profile_overview(request.user),
         "request_counts": summarize_requests(resident_requests),
         "recent_requests": resident_requests[:4],
+        "concern_counts": summarize_concerns(resident_concerns),
+        "recent_concerns": resident_concerns[:3],
+        "latest_announcements": Announcement.objects.select_related("author")[:2],
     }
     return render(request, "accounts/resident_dashboard.html", context)
 
@@ -116,6 +138,7 @@ def admin_dashboard(request):
     context = {
         **counts,
         "request_counts": summarize_requests(all_requests),
+        "concern_counts": summarize_concerns(ConcernReport.objects.all()),
         "pending_queue": all_requests.filter(status=DocumentRequest.Status.PENDING).order_by(
             "created_at", "id"
         )[:5],
@@ -161,6 +184,13 @@ def edit_profile(request):
                     ProfilePhoto.objects.update_or_create(
                         user=request.user, defaults={"image": photo}
                     )
+                record_activity(
+                    request.user,
+                    module=ActivityLog.Module.ACCOUNTS,
+                    action=ActivityLog.Action.UPDATED,
+                    target_reference=request.user.username,
+                    summary="Updated account profile details.",
+                )
                 messages.success(request, "Your profile was updated.")
                 return redirect("profile")
     return render(

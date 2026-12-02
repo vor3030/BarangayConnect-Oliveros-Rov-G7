@@ -73,6 +73,12 @@ if (document.querySelector("[data-account-chart]")) {
     .catch(() => {});
 }
 
+if (document.querySelector("[data-analytics-dashboard]")) {
+  import("./analytics-charts.js")
+    .then(({ mountAnalyticsCharts }) => mountAnalyticsCharts(reducedMotion))
+    .catch(() => {});
+}
+
 if (document.querySelector("[data-showcase]")) {
   import("./showcase.js")
     .then(({ mountShowcase }) => mountShowcase())

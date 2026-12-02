@@ -4,7 +4,8 @@ Barangay Connect is a Django web platform for a pilot barangay that moves essent
 
 - **Project Development 1 (Standard Features):** Resident registration, case-insensitive email or username sign-in, sign-out, role-specific dashboards (Resident and Admin/Staff), and user profile viewing, editing, and profile photo upload.
 - **Project Development 2 (Core Feature – Vertical Slice):** **Online Document & Service Requests** with real-time status tracking, activity history logs, resident CRUD, and Admin/Staff review queue management backed by PostgreSQL/Supabase.
-- **Project Development 3 (Hardening of Core Features):** Server-side validation and business-rule hardening, custom `403`/`404`/`500` error pages, CSRF/XSS/security-header hardening, database `CheckConstraint`s & `select_related` optimization, fast local test database defaults (`ISS-03`), and an expanded 43-test Django automated test suite.
+- **Project Development 3 (Hardening of Core Features):** Server-side validation and business-rule hardening, custom `403`/`404`/`500` error pages, CSRF/XSS/security-header hardening, database `CheckConstraint`s & `select_related` optimization, fast local test database defaults (`ISS-03`), and an expanded Django automated test suite.
+- **Full SDD Core Feature Suite:** **Community Concern Reporting** (`concerns`), **System Announcements & In-App Notifications** (`announcements`), **Records & History Logbook** (`records`), and **Reporting & Analytics Dashboard** (`analytics`), each implemented, hardened, and tested on dedicated feature branches.
 
 See the [Project Development 3 Hardening Report](docs/BarangayConnect-Oliveros-Rov-G7-PD3.pdf) and [Project Development 2 Completion Report](docs/BarangayConnect-Oliveros-Rov-G7-PD2.pdf) for full architecture notes, hardening evidence, test results, branch/PR history, and evaluator test accounts.
 
@@ -33,6 +34,11 @@ Residents can request standard barangay documents online without waiting in line
 | Admin / Staff | `/requests/manage/` | View all residents' requests (BR-04), filter by status or document type, and search by resident name, email, username, purpose, or reference code |
 | Admin / Staff | `/requests/<id>/review/` | Update request status following BR-03 transitions (`Pending` → `Approved` / `Rejected` / `Completed`; `Approved` → `Completed` / `Rejected`) with staff remarks (required when rejecting) and automatic audit logging |
 | Admin / Staff | `/requests/<id>/remove/` | Permanently remove `Rejected` records via confirmation page while preserving `Approved` and `Completed` records for audit integrity |
+| Resident | `/concerns/` & `/concerns/new/` | Report community issues with mandatory description, sanitized photo attachment, and location tag (BR-01, BR-02), track real-time resolution (`Pending` → `In Progress` → `Resolved` / `Dismissed`, BR-07), and edit/cancel own `Pending` reports (BR-05) |
+| Admin / Staff | `/concerns/manage/` & `/concerns/<id>/review/` | Inspect photo evidence and location tags, update concern resolution status (BR-04, BR-07) with automatic `resolved_at` timestamp capture, and remove `Dismissed` records |
+| Resident / Staff | `/announcements/` & `/announcements/notifications/` | Browse official barangay announcements (Admin/Staff-only publishing/editing/removal per BR-04) and manage personal in-app notifications triggered by announcements and request/concern status changes |
+| Admin / Staff | `/records/` & `/records/export/` | Search, filter, paginate, and export (formula-safe CSV) the digital audit logbook capturing transactions across accounts, documents, concerns, and announcements |
+| Admin / Staff | `/analytics/` & `/analytics/export/` | View strictly staff-only (BR-06) Chart.js visualizations and KPI summaries for document demand by type, average concern resolution turnaround time, concern hotspots, and 6-month user registration trends |
 
 ### Database Models
 - **`documents.DocumentRequest`**: Stores `user` (`ForeignKey` → `accounts.User`), `document_type`, `purpose`, `copies` (DB `CheckConstraint` 1–5), `notes`, `status` (default `'Pending'`), `reviewed_by` (`ForeignKey` → `accounts.User`, nullable), `staff_remarks`, `created_at`, `updated_at`, and `processed_at`, plus a PostgreSQL partial `UniqueConstraint` preventing duplicate `Pending` requests per `(user, document_type)`.

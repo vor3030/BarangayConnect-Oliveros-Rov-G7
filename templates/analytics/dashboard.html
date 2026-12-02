@@ -1,0 +1,197 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Reporting & analytics | Barangay Connect{% endblock %}
+{% block breadcrumb %}Reporting & analytics{% endblock %}
+{% block content %}
+<div data-analytics-dashboard>
+  <div class="doc-page-header">
+    <div>
+      <h1>Reporting &amp; analytics dashboard</h1>
+      <p>Statistical summaries and visual charts of document demand, concern resolution turnaround times, and resident registration trends for barangay planning.</p>
+    </div>
+    <div class="actions">
+      <a class="button button-secondary" href="{% url 'analytics:export_csv' %}?period={{ selected_period }}">
+        {% include 'accounts/ui_icon.html' with name='download' %}
+        Export CSV
+      </a>
+      <button class="button button-secondary" type="button" onclick="window.print()">
+        {% include 'accounts/ui_icon.html' with name='printer' %}
+        Print summary
+      </button>
+    </div>
+  </div>
+
+  <section class="doc-toolbar" aria-label="Select reporting period">
+    <nav class="doc-filter-pills" aria-label="Reporting timeframe">
+      {% for key, label in period_choices %}
+        <a class="doc-filter-pill" href="{% url 'analytics:dashboard' %}?period={{ key }}"{% if selected_period == key %} aria-current="true"{% endif %}>
+          {{ label }}
+        </a>
+      {% endfor %}
+    </nav>
+    <span class="doc-meta-date">Showing: <strong>{{ selected_period_label }}</strong></span>
+  </section>
+
+  <section class="doc-summary-strip" aria-label="Governance KPI summary">
+    <article class="doc-summary-item">
+      <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='document' %}</span>
+      <div>
+        <p>Document requests</p>
+        <strong>{{ doc_totals.total }}</strong>
+        <span class="analytics-kpi-sub">{{ doc_completion_rate }}% completed</span>
+      </div>
+    </article>
+    <article class="doc-summary-item">
+      <span class="stat-icon warm-icon">{% include 'accounts/ui_icon.html' with name='flag' %}</span>
+      <div>
+        <p>Community concerns</p>
+        <strong>{{ concern_totals.total }}</strong>
+        <span class="analytics-kpi-sub">{{ concern_resolution_rate }}% resolved</span>
+      </div>
+    </article>
+    <article class="doc-summary-item">
+      <span class="stat-icon success-icon">{% include 'accounts/ui_icon.html' with name='clock' %}</span>
+      <div>
+        <p>Avg. resolution time</p>
+        <strong>{{ avg_resolution_display }}</strong>
+        <span class="analytics-kpi-sub">{{ resolved_sample_count }} resolved report{% if resolved_sample_count != 1 %}s{% endif %}</span>
+      </div>
+    </article>
+    <article class="doc-summary-item">
+      <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='people' %}</span>
+      <div>
+        <p>Registered residents</p>
+        <strong>{{ resident_totals.total }}</strong>
+        <span class="analytics-kpi-sub">{{ resident_totals.active }} active · +{{ new_residents_in_period }} in period</span>
+      </div>
+    </article>
+  </section>
+
+  <div class="analytics-grid">
+    <section class="card analytics-card">
+      <div class="analytics-card-header">
+        <div>
+          <h2>Document requests by type</h2>
+          <p>Volume across all five barangay certificates and clearances.</p>
+        </div>
+      </div>
+      <div class="analytics-chart-box" hidden>
+        <canvas data-chart="document-types" aria-label="Bar chart of document requests by type"></canvas>
+      </div>
+      <div class="doc-table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Document type</th>
+              <th scope="col">Total</th>
+              <th scope="col">Pending</th>
+              <th scope="col">Completed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in doc_type_rows %}
+              <tr>
+                <td data-label="Document type"><strong>{{ row.label }}</strong></td>
+                <td class="doc-ref" data-label="Total">{{ row.total }}</td>
+                <td data-label="Pending">{{ row.pending }}</td>
+                <td data-label="Completed">{{ row.completed }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card analytics-card">
+      <div class="analytics-card-header">
+        <div>
+          <h2>Resident registration trends</h2>
+          <p>Monthly new resident accounts over the last 6 months.</p>
+        </div>
+      </div>
+      <div class="analytics-chart-box" hidden>
+        <canvas data-chart="registration-trend" aria-label="Line chart of monthly resident registrations"></canvas>
+      </div>
+      <div class="doc-table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">New residents</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in registration_trend_rows %}
+              <tr>
+                <td data-label="Month"><strong>{{ row.label }}</strong></td>
+                <td class="doc-ref" data-label="New residents">{{ row.count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card analytics-card">
+      <div class="analytics-card-header">
+        <div>
+          <h2>Concern resolution &amp; turnaround</h2>
+          <p>Status distribution and turnaround time from submission to resolution.</p>
+        </div>
+      </div>
+      <div class="analytics-turnaround-grid">
+        <div class="analytics-turnaround-stat">
+          <span>Average time</span>
+          <strong>{{ avg_resolution_display }}</strong>
+        </div>
+        <div class="analytics-turnaround-stat">
+          <span>Fastest</span>
+          <strong>{{ fastest_resolution_display }}</strong>
+        </div>
+        <div class="analytics-turnaround-stat">
+          <span>Slowest</span>
+          <strong>{{ slowest_resolution_display }}</strong>
+        </div>
+      </div>
+      <div class="analytics-chart-box is-compact" hidden>
+        <canvas data-chart="concern-statuses" aria-label="Doughnut chart of concern report statuses"></canvas>
+      </div>
+    </section>
+
+    <section class="card analytics-card">
+      <div class="analytics-card-header">
+        <div>
+          <h2>Community concerns by category</h2>
+          <p>High-demand issue categories to guide barangay maintenance allocation.</p>
+        </div>
+      </div>
+      <div class="analytics-chart-box" hidden>
+        <canvas data-chart="concern-categories" aria-label="Horizontal bar chart of community concerns by category"></canvas>
+      </div>
+      <div class="doc-table-scroll">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col">Total</th>
+              <th scope="col">Resolved</th>
+              <th scope="col">Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in concern_category_rows %}
+              <tr>
+                <td data-label="Category"><strong>{{ row.label }}</strong></td>
+                <td class="doc-ref" data-label="Total">{{ row.total }}</td>
+                <td data-label="Resolved">{{ row.resolved }}</td>
+                <td data-label="Open">{{ row.pending|add:row.in_progress }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  {{ analytics_payload|json_script:"analytics-chart-data" }}
+</div>
+{% endblock %}
