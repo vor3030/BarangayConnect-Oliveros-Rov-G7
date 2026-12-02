@@ -87,7 +87,9 @@ def dashboard(request):
 def resident_dashboard(request):
     if request.user.is_staff:
         raise PermissionDenied
-    resident_requests = DocumentRequest.objects.filter(user=request.user)
+    resident_requests = DocumentRequest.objects.filter(user=request.user).select_related(
+        "reviewed_by"
+    )
     context = {
         **profile_overview(request.user),
         "request_counts": summarize_requests(resident_requests),
@@ -110,7 +112,7 @@ def admin_dashboard(request):
         active_residents=Count("pk", filter=Q(is_active=True)),
         inactive_residents=Count("pk", filter=Q(is_active=False)),
     )
-    all_requests = DocumentRequest.objects.select_related("user")
+    all_requests = DocumentRequest.objects.select_related("user", "reviewed_by")
     context = {
         **counts,
         "request_counts": summarize_requests(all_requests),

@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinLengthValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.urls import reverse
@@ -36,7 +36,10 @@ class DocumentRequest(models.Model):
         related_name="document_requests",
     )
     document_type = models.CharField(max_length=50, choices=DocumentType.choices)
-    purpose = models.CharField(max_length=255)
+    purpose = models.CharField(
+        max_length=255,
+        validators=[MinLengthValidator(5)],
+    )
     copies = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(5)],
@@ -69,6 +72,33 @@ class DocumentRequest(models.Model):
             models.CheckConstraint(
                 condition=Q(copies__gte=1, copies__lte=5),
                 name="documents_copies_between_1_and_5",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    status__in=[
+                        "Pending",
+                        "Approved",
+                        "Rejected",
+                        "Completed",
+                    ]
+                ),
+                name="documents_valid_status_choice",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    document_type__in=[
+                        "Barangay Clearance",
+                        "Certificate of Indigency",
+                        "Certificate of Residency",
+                        "Barangay Business Clearance",
+                        "First-Time Jobseeker Certificate",
+                    ]
+                ),
+                name="documents_valid_type_choice",
+            ),
+            models.CheckConstraint(
+                condition=~Q(purpose=""),
+                name="documents_purpose_non_empty",
             ),
             models.UniqueConstraint(
                 fields=["user", "document_type"],
