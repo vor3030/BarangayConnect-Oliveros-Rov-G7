@@ -30,6 +30,10 @@
   gap: 1rem 1.5rem;
   margin-bottom: 1.5rem;
 }
+.doc-page-header > div,
+.doc-dashboard-header > div {
+  min-width: 0;
+}
 .doc-page-header p {
   margin: .38rem 0 0;
   color: var(--bc-muted);

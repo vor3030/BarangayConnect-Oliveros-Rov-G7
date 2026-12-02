@@ -16,11 +16,11 @@
 
 <div class="doc-split-layout">
   <section class="card">
-    <form method="post" novalidate>
+    <form method="post" novalidate data-warn-unsaved>
       {% csrf_token %}
       {% include 'accounts/form_fields.html' %}
       <div class="actions">
-        <button class="button" type="submit">{% if is_edit %}Save changes{% else %}Submit request{% endif %}</button>
+        <button class="button" type="submit" data-pending-label="{% if is_edit %}Saving changes…{% else %}Submitting request…{% endif %}">{% if is_edit %}Save changes{% else %}Submit request{% endif %}</button>
         <a class="button button-secondary" href="{% if is_edit %}{% url 'documents:detail' doc_request.pk %}{% else %}{% url 'documents:list' %}{% endif %}">Cancel</a>
       </div>
     </form>

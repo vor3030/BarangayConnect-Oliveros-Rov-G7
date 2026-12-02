@@ -7,7 +7,7 @@
 <meta property="og:title" content="Barangay Connect | Online Barangay Services">
 <meta property="og:description" content="Request official barangay clearances, indigency, and residency certificates online and track every approval step.">
 <link rel="canonical" href="{{ request.build_absolute_uri }}">
-<link rel="stylesheet" href="{% static 'accounts/showcase.css' %}?v=20261202b">
+<link rel="stylesheet" href="{% static 'accounts/showcase.css' %}?v=20261202c">
 {% endblock %}
 {% block content %}
 <div class="showcase" data-showcase>
@@ -69,7 +69,7 @@
           <div class="quick-request-row">
             <div class="form-field">
               <label for="launch-purpose">Purpose</label>
-              <input id="launch-purpose" type="text" name="purpose" placeholder="e.g., Local employment application…" maxlength="120">
+              <input id="launch-purpose" type="text" name="purpose" autocomplete="off" placeholder="e.g., Local employment application…" maxlength="120">
             </div>
             <div class="form-field">
               <label for="launch-copies">Copies</label>

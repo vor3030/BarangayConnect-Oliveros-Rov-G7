@@ -24,6 +24,7 @@
   background: var(--bc-sidebar);
   border-bottom: 2px solid var(--bc-gold);
   color: #ffffff;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 .civic-topbar :focus-visible {
   outline-color: var(--bc-gold);

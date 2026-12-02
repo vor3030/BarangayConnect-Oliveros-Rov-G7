@@ -33,6 +33,38 @@ export function mountInteractions() {
     wrapper.append(toggle);
   }
 
+  // Unsaved-changes guard on multi-field edit/create forms
+  const dirtyForms = new Set();
+  for (const form of document.querySelectorAll("form[data-warn-unsaved]")) {
+    const markDirty = () => dirtyForms.add(form);
+    form.addEventListener("input", markDirty, { once: true });
+    form.addEventListener("change", markDirty, { once: true });
+    form.addEventListener("submit", () => dirtyForms.delete(form));
+  }
+  if (document.querySelector("form[data-warn-unsaved]")) {
+    window.addEventListener("beforeunload", (event) => {
+      if (dirtyForms.size > 0) {
+        event.preventDefault();
+      }
+    });
+  }
+
+  // Progressive pending-state label + double-submit prevention on POST forms
+  for (const form of document.querySelectorAll("form[method='post'], form[method='POST']")) {
+    form.addEventListener("submit", (event) => {
+      if (form.dataset.submitting === "true") {
+        event.preventDefault();
+        return;
+      }
+      form.dataset.submitting = "true";
+      const submitter = event.submitter || form.querySelector("button[type='submit']");
+      if (submitter && submitter.dataset.pendingLabel) {
+        submitter.setAttribute("aria-busy", "true");
+        submitter.textContent = submitter.dataset.pendingLabel;
+      }
+    });
+  }
+
   document.querySelector("[data-error-summary]")?.focus({ preventScroll: false });
   document.documentElement.dataset.interactionsReady = "true";
 }

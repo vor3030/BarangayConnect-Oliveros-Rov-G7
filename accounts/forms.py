@@ -46,9 +46,32 @@ class RegistrationForm(UniqueEmailMixin, ProfileDetailsValidationMixin, BaseUser
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
+        self.fields["full_name"].widget.attrs.update({
+            "autocomplete": "name",
+            "placeholder": "e.g., Maria Clara Santos…",
+        })
         self.fields["username"].help_text = "Letters, numbers, or @ . + - _ only."
+        self.fields["username"].widget.attrs.update({
+            "autocomplete": "username",
+            "autocapitalize": "none",
+            "spellcheck": "false",
+            "placeholder": "e.g., maria.santos…",
+        })
+        self.fields["email"].widget.attrs.update({
+            "autocomplete": "email",
+            "spellcheck": "false",
+            "placeholder": "e.g., maria@example.com…",
+        })
+        self.fields["contact_number"].widget = forms.TextInput(attrs={
+            "type": "tel",
+            "inputmode": "tel",
+            "autocomplete": "tel",
+            "placeholder": "e.g., 0917 123 4567…",
+        })
         self.fields["password1"].help_text = "Use at least 8 characters and avoid common or all-numeric passwords."
+        self.fields["password1"].widget.attrs.update({"autocomplete": "new-password"})
         self.fields["password2"].help_text = "Re-enter the same password to confirm."
+        self.fields["password2"].widget.attrs.update({"autocomplete": "new-password"})
 
     def clean_username(self):
         username = self.cleaned_data["username"]
@@ -61,7 +84,10 @@ class LoginForm(AuthenticationForm):
     username = UsernameField(
         label="Email or username",
         widget=forms.TextInput(attrs={
-            "autofocus": True, "autocomplete": "username", "autocapitalize": "none",
+            "autocomplete": "username",
+            "autocapitalize": "none",
+            "spellcheck": "false",
+            "placeholder": "e.g., maria@example.com…",
         }),
     )
 
@@ -73,6 +99,7 @@ class LoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
+        self.fields["password"].widget.attrs.update({"autocomplete": "current-password"})
 
 
 class ProfileForm(UniqueEmailMixin, ProfileDetailsValidationMixin, ModelForm):
@@ -82,12 +109,23 @@ class ProfileForm(UniqueEmailMixin, ProfileDetailsValidationMixin, ModelForm):
         widget=forms.ClearableFileInput(
             attrs={"accept": "image/jpeg,image/png,image/webp"}
         ),
-        help_text="Choose a JPG, PNG, or WebP image up to 5 MB.",
+        help_text="Choose a JPG, PNG, or WebP image up to 5\u00a0MB.",
     )
 
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
+        self.fields["full_name"].widget.attrs.update({"autocomplete": "name"})
+        self.fields["email"].widget.attrs.update({
+            "autocomplete": "email",
+            "spellcheck": "false",
+        })
+        self.fields["contact_number"].widget = forms.TextInput(attrs={
+            "type": "tel",
+            "inputmode": "tel",
+            "autocomplete": "tel",
+            "placeholder": "e.g., 0917 123 4567…",
+        })
 
     def clean_photo(self):
         upload = self.cleaned_data["photo"]

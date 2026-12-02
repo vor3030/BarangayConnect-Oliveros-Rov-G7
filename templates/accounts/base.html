@@ -4,19 +4,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#800000">
+  <meta name="theme-color" content="{% if user.is_authenticated and not is_showcase %}#ffffff{% else %}#690000{% endif %}">
   <meta name="description" content="{% block meta_description %}Barangay Connect lets residents request official clearances and certificates online, track approvals in real time, and manage household details.{% endblock %}">
   {% if user.is_authenticated and not is_showcase %}<meta name="robots" content="noindex, nofollow">{% endif %}
-  <link rel="icon" type="image/svg+xml" href="{% static 'accounts/favicon.svg' %}?v=20261202b">
+  <link rel="icon" type="image/svg+xml" href="{% static 'accounts/favicon.svg' %}?v=20261202c">
+  <link rel="preload" href="{% static 'accounts/ui/fonts/manrope-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <title>{% block title %}Barangay Connect{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'accounts/ui/portal.css' %}?v=20261202b">
-  <link rel="stylesheet" href="{% static 'accounts/theme.css' %}?v=20261202b">
-  <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=20261202b">
-  <link rel="stylesheet" href="{% static 'accounts/resident.css' %}?v=20261202b">
-  <link rel="stylesheet" href="{% static 'documents/documents.css' %}?v=20261202b">
-  <link rel="stylesheet" href="{% static 'accounts/site-motion.css' %}?v=20261202b">
+  <link rel="stylesheet" href="{% static 'accounts/ui/portal.css' %}?v=20261202c">
+  <link rel="stylesheet" href="{% static 'accounts/theme.css' %}?v=20261202c">
+  <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=20261202c">
+  <link rel="stylesheet" href="{% static 'accounts/resident.css' %}?v=20261202c">
+  <link rel="stylesheet" href="{% static 'documents/documents.css' %}?v=20261202c">
+  <link rel="stylesheet" href="{% static 'accounts/site-motion.css' %}?v=20261202c">
   {% block extra_head %}{% endblock %}
-  <script type="module" src="{% static 'accounts/ui/portal.js' %}?v=20261202b"></script>
+  <script type="module" src="{% static 'accounts/ui/portal.js' %}?v=20261202c"></script>
 </head>
 <body class="{% if user.is_authenticated and not is_showcase %}is-portal{% else %}is-public{% endif %}{% if is_showcase %} is-showcase{% endif %}{% block body_class %}{% endblock %}">
   {% with current_url_name=request.resolver_match.url_name|default:'' current_app_name=request.resolver_match.app_name|default:'' %}
@@ -38,7 +39,7 @@
     <div class="sidebar-footer">
       <div class="sidebar-account">
         {% if user.profile_photo %}
-          <img class="account-monogram" src="{% url 'profile_photo' %}" alt="" width="40" height="40">
+          <img class="account-monogram" src="{% url 'profile_photo' %}" alt="" width="40" height="40" decoding="async">
         {% else %}
           <span class="account-monogram" aria-hidden="true">{{ user.full_name|default:user.username|first|upper }}</span>
         {% endif %}
@@ -52,7 +53,7 @@
   <header class="site-header">
     <div class="shell header-inner">
       <div class="header-brand">{% include 'accounts/brand.html' %}</div>
-      {% if user.is_authenticated %}<nav class="portal-breadcrumb" aria-label="Breadcrumb">Barangay Connect <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}{% if 'profile' in current_url_name %}My profile{% elif current_app_name == 'documents' %}Document requests{% else %}Overview{% endif %}{% endblock %}</strong></nav><div class="header-date"><time datetime="{% now 'Y-m-d' %}">{% now "D, M j, Y" %}</time><span class="account-role">{% include 'accounts/ui_icon.html' with name='shield' %}{{ user.role_label }} portal</span></div>{% else %}<span class="header-tagline">Online barangay services and document tracking</span>{% endif %}
+      {% if user.is_authenticated %}<nav class="portal-breadcrumb" aria-label="Breadcrumb"><span translate="no">Barangay Connect</span> <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}{% if 'profile' in current_url_name %}My profile{% elif current_app_name == 'documents' %}Document requests{% else %}Overview{% endif %}{% endblock %}</strong></nav><div class="header-date"><time datetime="{% now 'Y-m-d' %}">{% now "D, M j, Y" %}</time><span class="account-role">{% include 'accounts/ui_icon.html' with name='shield' %}{{ user.role_label }} portal</span></div>{% else %}<span class="header-tagline">Online barangay services and document tracking</span>{% endif %}
       <nav class="site-nav" aria-label="Main navigation">
         {% if user.is_authenticated %}
           <a href="{% url 'dashboard' %}"{% if 'dashboard' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='home' %}<span>Overview</span></a>
@@ -83,7 +84,7 @@
     {% if user.is_authenticated and not is_showcase and 'dashboard' in current_url_name %}{% include 'accounts/portal_help.html' %}{% endif %}
   </main>
   <footer class="site-footer shell">
-    <p>Barangay Connect — Online resident services and real-time document tracking.</p>
+    <p><span translate="no">Barangay Connect</span> — Online resident services and real-time document tracking.</p>
     {% if user.is_authenticated and not is_showcase %}
       <a href="{% url 'home' %}">Public home</a>
     {% else %}

@@ -7,7 +7,7 @@
 <form method="post">
   {% csrf_token %}
   {% include 'accounts/form_fields.html' %}
-  <button class="button" type="submit">Create account</button>
+  <button class="button" type="submit" data-pending-label="Creating account…">Create account</button>
 </form>
 <p class="form-switch">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
 {% endblock %}

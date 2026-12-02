@@ -3,10 +3,16 @@
 * { box-sizing: border-box; }
 
 html {
-  scroll-padding-block: 2rem 6rem;
+  scroll-padding-block: 2rem 6.5rem;
   background: var(--bc-background);
   scrollbar-color: var(--bc-control-border) var(--bc-background);
   scrollbar-width: thin;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 body {
@@ -14,9 +20,14 @@ body {
   color: var(--bc-ink);
   background: var(--bc-background);
   font: 1rem/1.6 var(--bc-font);
+  font-synthesis-weight: none;
   caret-color: var(--bc-maroon);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+section[id], h1[id], h2[id], h3[id] {
+  scroll-margin-top: 2rem;
 }
 
 ::selection {
@@ -151,6 +162,7 @@ p { margin: .6rem 0 1rem; text-wrap: pretty; }
 .site-header {
   border-bottom: 1px solid var(--bc-border);
   background: var(--bc-surface);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 .is-public .site-header {
   background: var(--bc-sidebar);
@@ -386,8 +398,15 @@ input[type="radio"] {
   font-weight: 650;
 }
 
-.password-control { position: relative; }
+.password-control {
+  position: relative;
+  border-radius: var(--bc-control-radius);
+}
 .password-control input { padding-right: 4.5rem; }
+.password-control:focus-within input {
+  border-color: var(--bc-maroon);
+  box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.2);
+}
 .password-toggle {
   position: absolute;
   inset: .22rem .28rem .22rem auto;
@@ -400,6 +419,21 @@ input[type="radio"] {
   font-weight: 700;
 }
 .password-toggle:hover { background: var(--bc-maroon-soft); }
+
+.form-field input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: middle;
+  margin-right: .35rem;
+  cursor: pointer;
+}
+.form-field input[type="checkbox"] + label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  cursor: pointer;
+}
 
 .form-card input[type="file"]::file-selector-button {
   padding: .45rem .85rem;

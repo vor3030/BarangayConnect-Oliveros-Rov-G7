@@ -87,7 +87,7 @@
         >
           <div class="doc-mini-info">
             <a href="{% url 'documents:detail' item.pk %}">{{ item.document_type }}</a>
-            <span class="doc-mini-meta">{{ item.reference_code }} — {{ item.purpose|truncatechars:70 }} ({{ item.created_at|date:"M j, Y" }})</span>
+            <span class="doc-mini-meta"><span translate="no">{{ item.reference_code }}</span> — {{ item.purpose|truncatechars:70 }} ({{ item.created_at|date:"M j, Y" }})</span>
           </div>
           <div class="doc-mini-right">
             <span class="status-badge status-{{ item.status_slug }}">{{ item.status }}</span>
@@ -109,7 +109,7 @@
   <section class="card">
     <div class="profile-snapshot">
       {% if user.profile_photo %}
-        <img class="snapshot-initial" src="{% url 'profile_photo' %}" alt="" width="50" height="50">
+        <img class="snapshot-initial" src="{% url 'profile_photo' %}" alt="" width="50" height="50" decoding="async">
       {% else %}
         <span class="snapshot-initial" aria-hidden="true">{{ user.full_name|default:user.username|first|upper }}</span>
       {% endif %}

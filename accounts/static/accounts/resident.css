@@ -216,6 +216,7 @@
 .portal-header-copy {
   flex: 1 1 22rem;
   max-width: 36rem;
+  min-width: 0;
 }
 .portal-header p {
   margin: .38rem 0 0;
