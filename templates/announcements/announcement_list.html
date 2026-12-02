@@ -1,0 +1,117 @@
+{% extends 'accounts/base.html' %}
+{% block title %}System announcements | Barangay Connect{% endblock %}
+{% block breadcrumb %}Announcements{% endblock %}
+{% block content %}
+<div class="doc-page-header">
+  <div>
+    <h1>Barangay announcements</h1>
+    <p>Official notices, schedules, emergency advisories, and community updates posted by barangay officials.</p>
+  </div>
+  {% if user.is_staff %}
+    <a class="button" href="{% url 'announcements:create' %}">
+      {% include 'accounts/ui_icon.html' with name='plus' %}
+      Post announcement
+    </a>
+  {% else %}
+    <a class="button button-secondary" href="{% url 'announcements:notifications' %}">
+      {% include 'accounts/ui_icon.html' with name='bell' %}
+      My notifications{% if unread_notification_count %} ({{ unread_notification_count }}){% endif %}
+    </a>
+  {% endif %}
+</div>
+
+<section class="doc-summary-strip" aria-label="Announcements summary">
+  <article class="doc-summary-item">
+    <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='megaphone' %}</span>
+    <div>
+      <p>Published notices</p>
+      <strong>{{ counts.total_announcements }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon warm-icon">{% include 'accounts/ui_icon.html' with name='flag' %}</span>
+    <div>
+      <p>Pinned notices</p>
+      <strong>{{ counts.pinned_announcements }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon danger-icon">{% include 'accounts/ui_icon.html' with name='alert' %}</span>
+    <div>
+      <p>Emergency advisories</p>
+      <strong>{{ counts.emergency_announcements }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon success-icon">{% include 'accounts/ui_icon.html' with name='bell' %}</span>
+    <div>
+      <p>Unread alerts</p>
+      <strong>{{ unread_notification_count }}</strong>
+    </div>
+  </article>
+</section>
+
+<section class="doc-toolbar" aria-label="Filter and search announcements">
+  <nav class="doc-filter-pills" aria-label="Filter by category">
+    <a class="doc-filter-pill" href="{% url 'announcements:list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"{% if not selected_category %} aria-current="true"{% endif %}>
+      All
+    </a>
+    {% for value, label in categories %}
+      <a class="doc-filter-pill" href="{% url 'announcements:list' %}?category={{ value|urlencode }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}"{% if selected_category == value %} aria-current="true"{% endif %}>
+        {{ label }}
+      </a>
+    {% endfor %}
+  </nav>
+  <form class="doc-search-form" method="get" action="{% url 'announcements:list' %}">
+    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+    <label class="sr-only" for="announcement-search">Search announcements</label>
+    <input id="announcement-search" type="search" name="q" value="{{ search_query }}" placeholder="Search headlines or notice details…">
+    <button class="button button-secondary button-sm" type="submit">Search</button>
+    {% if selected_category or search_query %}
+      <a class="button button-secondary button-sm" href="{% url 'announcements:list' %}">Reset</a>
+    {% endif %}
+  </form>
+</section>
+
+{% if announcements %}
+  <div class="announcement-feed">
+    {% for item in announcements %}
+      <article class="card announcement-card{% if item.category == 'Emergency Advisory' %} is-emergency{% elif item.is_pinned %} is-pinned{% endif %}">
+        <div class="announcement-meta">
+          {% if item.is_pinned %}<span class="announcement-badge is-pin">Pinned</span>{% endif %}
+          <span class="announcement-badge{% if item.category == 'Emergency Advisory' %} is-emergency{% endif %}">{{ item.category }}</span>
+          <time datetime="{{ item.posted_at|date:'c' }}">{{ item.posted_at|date:"M j, Y · g:i A" }}</time>
+          {% if item.author %}<span>Posted by {{ item.author.get_full_name }}</span>{% endif %}
+        </div>
+        <h2><a href="{% url 'announcements:detail' item.pk %}">{{ item.title }}</a></h2>
+        <p class="announcement-body">{{ item.content|truncatechars:280 }}</p>
+        <div class="announcement-card-footer">
+          <a class="button button-secondary button-sm" href="{% url 'announcements:detail' item.pk %}">Read full notice</a>
+          {% if user.is_staff %}
+            <div class="actions">
+              <a class="button button-secondary button-sm" href="{% url 'announcements:update' item.pk %}">Edit</a>
+              <a class="button button-danger button-sm" href="{% url 'announcements:delete' item.pk %}">Remove</a>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% elif selected_category or search_query %}
+  <section class="card doc-empty-state">
+    <span class="doc-empty-icon">{% include 'accounts/ui_icon.html' with name='search' %}</span>
+    <h2>No matching announcements</h2>
+    <p>No barangay announcements match your current filter or search term.</p>
+    <a class="button button-secondary" href="{% url 'announcements:list' %}">Show all announcements</a>
+  </section>
+{% else %}
+  <section class="card doc-empty-state">
+    <span class="doc-empty-icon">{% include 'accounts/ui_icon.html' with name='megaphone' %}</span>
+    <h2>No announcements published yet</h2>
+    <p>{% if user.is_staff %}Publish an official barangay notice to inform active residents immediately via in-app notifications.{% else %}Barangay officials have not posted any public notices yet. Check back soon.{% endif %}</p>
+    {% if user.is_staff %}
+      <a class="button" href="{% url 'announcements:create' %}">Post first announcement</a>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

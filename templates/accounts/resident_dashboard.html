@@ -136,6 +136,37 @@
   {% endif %}
 </section>
 
+<section class="card doc-dashboard-card">
+  <div class="doc-dashboard-header">
+    <div>
+      <h2>Latest barangay announcements</h2>
+      <p class="muted">Official community notices, office schedules, and advisories from barangay officials.</p>
+    </div>
+    <div class="actions">
+      <a class="button button-secondary button-sm" href="{% url 'announcements:list' %}">All announcements</a>
+      <a class="button button-secondary button-sm" href="{% url 'announcements:notifications' %}">Notifications{% if unread_notification_count %} ({{ unread_notification_count }}){% endif %}</a>
+    </div>
+  </div>
+  {% if latest_announcements %}
+    <ul class="doc-mini-list">
+      {% for notice in latest_announcements %}
+        <li class="doc-mini-item">
+          <div class="doc-mini-info">
+            <a href="{% url 'announcements:detail' notice.pk %}">{{ notice.title }}</a>
+            <span class="doc-mini-meta">{{ notice.category }} — {{ notice.content|truncatechars:85 }} ({{ notice.posted_at|date:"M j, Y" }})</span>
+          </div>
+          <div class="doc-mini-right">
+            {% if notice.is_pinned %}<span class="announcement-badge is-pin">Pinned</span>{% endif %}
+            <a class="button button-secondary button-sm" href="{% url 'announcements:detail' notice.pk %}">Read</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No barangay announcements have been posted yet.</p>
+  {% endif %}
+</section>
+
 <div class="grid dashboard-grid">
   <section class="card">
     <div class="profile-snapshot">

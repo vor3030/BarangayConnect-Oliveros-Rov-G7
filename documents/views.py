@@ -7,6 +7,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
+from announcements.models import Notification
+from announcements.services import notify_user
+
 from .forms import DocumentRequestForm, DocumentRequestReviewForm
 from .models import DocumentRequest, DocumentRequestLog
 
@@ -470,6 +473,16 @@ def admin_request_review(request, pk):
                     previous_status=previous_status,
                     new_status=new_status,
                     note=remarks or f"Status updated to {new_status} by barangay staff.",
+                )
+                notify_user(
+                    locked.user,
+                    category=Notification.Category.DOCUMENT,
+                    title=f"{locked.reference_code} is now {new_status}",
+                    message=(
+                        f"Your {locked.document_type} request was updated to {new_status}."
+                        + (f" Staff remarks: {remarks}" if remarks else "")
+                    ),
+                    link_url=locked.get_absolute_url(),
                 )
             messages.success(
                 request,

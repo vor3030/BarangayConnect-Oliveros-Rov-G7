@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "accounts",
     "documents",
     "concerns",
+    "announcements",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -64,6 +65,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "announcements.context_processors.unread_notifications",
             ],
         },
     },

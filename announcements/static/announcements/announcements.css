@@ -1,0 +1,191 @@
+/* Barangay Connect — Announcements & In-App Notifications (CIT-U Maroon & Gold) */
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 .38rem;
+  margin-left: auto;
+  border-radius: var(--bc-pill-radius);
+  background: var(--bc-gold);
+  color: var(--bc-ink);
+  font-size: .74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.sidebar-nav a[aria-current="page"] .nav-badge {
+  background: var(--bc-maroon);
+  color: #ffffff;
+}
+
+.header-bell {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.35rem;
+  padding: .25rem .72rem;
+  border-radius: var(--bc-pill-radius);
+  border: 1px solid var(--bc-border);
+  background: var(--bc-surface);
+  color: var(--bc-ink);
+  font-size: .8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .15s ease-out, border-color .15s ease-out;
+}
+.header-bell:hover {
+  background: var(--bc-maroon-soft);
+  border-color: var(--bc-maroon-border);
+  color: var(--bc-maroon);
+}
+.header-bell .ui-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.header-bell-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 .32rem;
+  border-radius: var(--bc-pill-radius);
+  background: var(--bc-maroon);
+  color: #ffffff;
+  font-size: .72rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.announcement-feed {
+  display: grid;
+  gap: 1rem;
+}
+.announcement-card {
+  position: relative;
+  display: grid;
+  gap: .65rem;
+}
+.announcement-card.is-pinned {
+  border-color: var(--bc-gold-border);
+  box-shadow: inset 4px 0 0 var(--bc-gold), 0 1px 2px rgba(31, 22, 22, 0.04);
+}
+.announcement-card.is-emergency {
+  border-color: var(--bc-error-border);
+  box-shadow: inset 4px 0 0 var(--bc-error), 0 1px 2px rgba(31, 22, 22, 0.04);
+}
+.announcement-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .85rem;
+  font-size: .82rem;
+  color: var(--bc-muted);
+}
+.announcement-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .22rem .65rem;
+  border-radius: var(--bc-pill-radius);
+  font-size: .76rem;
+  font-weight: 700;
+  background: var(--bc-maroon-soft);
+  border: 1px solid var(--bc-maroon-border);
+  color: var(--bc-maroon);
+}
+.announcement-badge.is-pin {
+  background: var(--bc-gold-soft);
+  border-color: var(--bc-gold-border);
+  color: var(--bc-gold-ink);
+}
+.announcement-badge.is-emergency {
+  background: var(--bc-error-bg);
+  border-color: var(--bc-error-border);
+  color: var(--bc-error);
+}
+.announcement-body {
+  color: var(--bc-ink);
+  white-space: pre-line;
+  line-height: 1.65;
+  margin: 0;
+}
+.announcement-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: .65rem;
+  border-top: 1px solid var(--bc-border);
+}
+
+.notification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.notification-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .85rem 1.2rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--bc-border);
+  background: var(--bc-surface);
+}
+.notification-item:last-child {
+  border-bottom: 0;
+}
+.notification-item.is-unread {
+  background: #fdf9f4;
+  box-shadow: inset 4px 0 0 var(--bc-maroon);
+}
+.notification-body {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.notification-body h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: .3rem 0 .25rem;
+}
+.notification-body p {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--bc-muted);
+}
+.notification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+.notification-actions form {
+  margin: 0;
+}
+
+.form-field input[type="checkbox"] {
+  width: 1.25rem;
+  min-height: 1.25rem;
+  height: 1.25rem;
+  margin: .35rem 0;
+  accent-color: var(--bc-maroon);
+  cursor: pointer;
+}
+
+@media (max-width: 64rem) {
+  .is-portal .header-date {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+  }
+  .is-portal .site-nav a {
+    font-size: .72rem;
+    padding-inline: .15rem;
+  }
+}
