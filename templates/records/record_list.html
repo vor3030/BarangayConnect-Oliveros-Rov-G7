@@ -1,0 +1,160 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Records & history logs | Barangay Connect{% endblock %}
+{% block breadcrumb %}Records & logs{% endblock %}
+{% block content %}
+<div class="doc-page-header">
+  <div>
+    <h1>Records &amp; history logbook</h1>
+    <p>Digital audit trail of barangay document requests, community concerns, announcements, and account updates replacing manual logbooks.</p>
+  </div>
+  <div class="actions">
+    <a class="button button-secondary" href="{% url 'records:export_csv' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">
+      {% include 'accounts/ui_icon.html' with name='download' %}
+      Export CSV
+    </a>
+    <a class="button button-secondary" href="{% url 'admin_dashboard' %}">Back to overview</a>
+  </div>
+</div>
+
+<section class="doc-summary-strip" aria-label="Activity log summary">
+  <article class="doc-summary-item">
+    <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='book' %}</span>
+    <div>
+      <p>Total entries</p>
+      <strong>{{ counts.total_logs }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon warm-icon">{% include 'accounts/ui_icon.html' with name='document' %}</span>
+    <div>
+      <p>Document logs</p>
+      <strong>{{ counts.document_logs }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon danger-icon">{% include 'accounts/ui_icon.html' with name='flag' %}</span>
+    <div>
+      <p>Concern logs</p>
+      <strong>{{ counts.concern_logs }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon success-icon">{% include 'accounts/ui_icon.html' with name='megaphone' %}</span>
+    <div>
+      <p>Notices &amp; accounts</p>
+      <strong>{{ counts.announcement_logs|add:counts.account_logs }}</strong>
+    </div>
+  </article>
+</section>
+
+<section class="doc-toolbar doc-toolbar-stacked" aria-label="Filter and search activity logs">
+  <nav class="doc-filter-pills" aria-label="Filter logs by module">
+    <a class="doc-filter-pill" href="{% url 'records:list' %}{% if selected_action or search_query or date_from or date_to %}?action={{ selected_action|urlencode }}&amp;q={{ search_query|urlencode }}&amp;date_from={{ date_from|urlencode }}&amp;date_to={{ date_to|urlencode }}{% endif %}"{% if not selected_module %} aria-current="true"{% endif %}>
+      All <span>({{ counts.total_logs }})</span>
+    </a>
+    {% for value, label in modules %}
+      <a class="doc-filter-pill" href="{% url 'records:list' %}?module={{ value|urlencode }}{% if selected_action %}&amp;action={{ selected_action|urlencode }}{% endif %}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}"{% if selected_module == value %} aria-current="true"{% endif %}>
+        {{ label }}
+      </a>
+    {% endfor %}
+  </nav>
+  <form class="doc-search-form records-filter-form" method="get" action="{% url 'records:list' %}">
+    {% if selected_module %}<input type="hidden" name="module" value="{{ selected_module }}">{% endif %}
+    <label class="sr-only" for="records-action">Filter by action</label>
+    <select id="records-action" name="action" aria-label="Filter by action">
+      <option value="">All actions</option>
+      {% for value, label in actions %}
+        <option value="{{ value }}"{% if selected_action == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label class="sr-only" for="records-date-from">From date</label>
+    <input id="records-date-from" type="date" name="date_from" value="{{ date_from }}" aria-label="From date">
+    <label class="sr-only" for="records-date-to">To date</label>
+    <input id="records-date-to" type="date" name="date_to" value="{{ date_to }}" aria-label="To date">
+    <label class="sr-only" for="records-search">Search activity logs</label>
+    <input id="records-search" type="search" name="q" value="{{ search_query }}" placeholder="Search ref ID, actor, or summary…">
+    <button class="button button-secondary button-sm" type="submit">Apply</button>
+    {% if selected_module or selected_action or search_query or date_from or date_to %}
+      <a class="button button-secondary button-sm" href="{% url 'records:list' %}">Reset</a>
+    {% endif %}
+  </form>
+</section>
+
+<section class="card doc-table-card">
+  {% if logs %}
+    <div class="doc-table-scroll">
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th scope="col">Timestamp</th>
+          <th scope="col">Module &amp; action</th>
+          <th scope="col">Reference</th>
+          <th scope="col">Actor</th>
+          <th scope="col">Summary &amp; state</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in logs %}
+          <tr>
+            <td class="doc-meta-date" data-label="Timestamp">
+              <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"M j, Y · g:i A" }}</time>
+            </td>
+            <td data-label="Module">
+              <div class="record-badges">
+                <span class="announcement-badge">{{ entry.module }}</span>
+                <span class="record-action-tag action-{{ entry.action_slug }}">{{ entry.action }}</span>
+              </div>
+            </td>
+            <td class="doc-ref" data-label="Reference">
+              {% if entry.target_url %}
+                <a href="{{ entry.target_url }}">{{ entry.target_reference }}</a>
+              {% else %}
+                {{ entry.target_reference }}
+              {% endif %}
+            </td>
+            <td class="doc-title-cell" data-label="Actor">
+              <strong>{{ entry.actor_name|default:"System" }}</strong>
+              <span>{{ entry.actor_role|default:"System" }}</span>
+            </td>
+            <td class="record-summary-cell" data-label="Summary">
+              <p>{{ entry.summary }}</p>
+              {% if entry.previous_state or entry.new_state %}
+                <span class="record-state-transition">
+                  {% if entry.previous_state %}{{ entry.previous_state }} &rarr; {% endif %}{{ entry.new_state }}
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+      <nav class="records-pagination" aria-label="Logbook pagination">
+        <span class="doc-meta-date">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} records)</span>
+        <div class="actions">
+          {% if page_obj.has_previous %}
+            <a class="button button-secondary button-sm" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="button button-secondary button-sm" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+          {% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  {% elif selected_module or selected_action or search_query or date_from or date_to %}
+    <div class="doc-empty-state">
+      <span class="doc-empty-icon">{% include 'accounts/ui_icon.html' with name='search' %}</span>
+      <h2>No matching activity records</h2>
+      <p>No log entries match your selected filters or date range.</p>
+      <a class="button button-secondary" href="{% url 'records:list' %}">Reset filters</a>
+    </div>
+  {% else %}
+    <div class="doc-empty-state">
+      <span class="doc-empty-icon">{% include 'accounts/ui_icon.html' with name='book' %}</span>
+      <h2>No activity recorded yet</h2>
+      <p>Transactions across document requests, community concerns, announcements, and resident accounts are automatically logged here.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

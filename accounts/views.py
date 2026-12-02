@@ -15,6 +15,8 @@ from concerns.models import ConcernReport
 from concerns.views import summarize_concerns
 from documents.models import DocumentRequest
 from documents.views import summarize_requests
+from records.models import ActivityLog
+from records.services import record_activity
 
 from .forms import LoginForm, ProfileForm, RegistrationForm
 from .models import ProfilePhoto, User
@@ -74,6 +76,15 @@ def register(request):
         return redirect("dashboard")
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if form.is_valid() and save_account_form(form):
+        new_account = form.instance
+        record_activity(
+            new_account,
+            module=ActivityLog.Module.ACCOUNTS,
+            action=ActivityLog.Action.REGISTERED,
+            target_reference=new_account.username,
+            summary=f"Resident account registered ({new_account.email}).",
+            new_state="Active",
+        )
         messages.success(request, "Your account was created. Sign in with your email or username.")
         return redirect("login")
     return render(request, "accounts/register.html", {"form": form})
@@ -173,6 +184,13 @@ def edit_profile(request):
                     ProfilePhoto.objects.update_or_create(
                         user=request.user, defaults={"image": photo}
                     )
+                record_activity(
+                    request.user,
+                    module=ActivityLog.Module.ACCOUNTS,
+                    action=ActivityLog.Action.UPDATED,
+                    target_reference=request.user.username,
+                    summary="Updated account profile details.",
+                )
                 messages.success(request, "Your profile was updated.")
                 return redirect("profile")
     return render(

@@ -12,6 +12,8 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from announcements.models import Notification
 from announcements.services import notify_user
+from records.models import ActivityLog
+from records.services import record_activity
 
 from .forms import ConcernReportForm, ConcernReportReviewForm
 from .models import ConcernReport, ConcernReportLog
@@ -120,6 +122,15 @@ def _save_resident_concern(form, user, is_create):
                 new_status=ConcernReport.Status.PENDING,
                 note=f"Concern report submitted by resident at {report.location_tag}.",
             )
+            record_activity(
+                user,
+                module=ActivityLog.Module.CONCERNS,
+                action=ActivityLog.Action.CREATED,
+                target_reference=report.reference_code,
+                target_url=reverse("concerns:review", args=[report.pk]),
+                summary=f"Reported {report.category} concern at {report.location_tag}.",
+                new_state=ConcernReport.Status.PENDING,
+            )
             return report
 
         locked = (
@@ -155,6 +166,16 @@ def _save_resident_concern(form, user, is_create):
                 previous_status=ConcernReport.Status.PENDING,
                 new_status=ConcernReport.Status.PENDING,
                 note=f"Resident updated: {', '.join(changed_labels)}.",
+            )
+            record_activity(
+                user,
+                module=ActivityLog.Module.CONCERNS,
+                action=ActivityLog.Action.UPDATED,
+                target_reference=report.reference_code,
+                target_url=reverse("concerns:review", args=[report.pk]),
+                summary=f"Resident updated {', '.join(changed_labels)}.",
+                previous_state=ConcernReport.Status.PENDING,
+                new_state=ConcernReport.Status.PENDING,
             )
         return report
 
@@ -357,6 +378,15 @@ def concern_delete(request, pk):
             reference_code = locked.reference_code
             location_tag = locked.location_tag
             locked.delete()
+            record_activity(
+                request.user,
+                module=ActivityLog.Module.CONCERNS,
+                action=ActivityLog.Action.REMOVED,
+                target_reference=reference_code,
+                summary=f"Resident cancelled pending concern report at {location_tag}.",
+                previous_state=ConcernReport.Status.PENDING,
+                new_state="Cancelled",
+            )
         messages.success(
             request,
             f"Concern report {reference_code} ({location_tag}) was cancelled and removed.",
@@ -497,6 +527,16 @@ def admin_concern_review(request, pk):
                     ),
                     link_url=locked.get_absolute_url(),
                 )
+                record_activity(
+                    request.user,
+                    module=ActivityLog.Module.CONCERNS,
+                    action=ActivityLog.Action.STATUS_CHANGED,
+                    target_reference=locked.reference_code,
+                    target_url=reverse("concerns:review", args=[locked.pk]),
+                    summary=remarks or f"Staff updated concern at {locked.location_tag} to {new_status}.",
+                    previous_state=previous_status,
+                    new_state=new_status,
+                )
             messages.success(
                 request,
                 f"Concern report {report.reference_code} status updated to {new_status}.",
@@ -552,6 +592,15 @@ def admin_concern_delete(request, pk):
             reference_code = locked.reference_code
             location_tag = locked.location_tag
             locked.delete()
+            record_activity(
+                request.user,
+                module=ActivityLog.Module.CONCERNS,
+                action=ActivityLog.Action.REMOVED,
+                target_reference=reference_code,
+                summary=f"Staff removed dismissed concern report at {location_tag}.",
+                previous_state=ConcernReport.Status.DISMISSED,
+                new_state="Removed",
+            )
         messages.success(
             request,
             f"Dismissed concern report {reference_code} ({location_tag}) was permanently removed.",
