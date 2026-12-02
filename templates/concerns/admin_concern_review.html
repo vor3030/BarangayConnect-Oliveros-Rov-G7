@@ -1,0 +1,130 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Review {{ report.reference_code }} | Barangay Connect{% endblock %}
+{% block breadcrumb %}Review {{ report.reference_code }}{% endblock %}
+{% block content %}
+<a class="doc-back-link" href="{% url 'concerns:manage_list' %}">
+  {% include 'accounts/ui_icon.html' with name='arrow-left' %}
+  Back to concern reports queue
+</a>
+
+<div class="doc-page-header">
+  <div>
+    <h1>Review {{ report.reference_code }}</h1>
+    <p>{{ report.category }} reported by <strong>{{ report.user.get_full_name }}</strong> · {{ report.created_at|date:"M j, Y · g:i A" }}</p>
+  </div>
+  <span class="status-badge status-{{ report.status_slug }}">{{ report.status }}</span>
+</div>
+
+<section class="card doc-tracker-card" aria-label="Concern workflow progress">
+  <div class="doc-tracker-header">
+    <h2>Resolution workflow</h2>
+    <span class="doc-meta-date">Last updated {{ report.updated_at|date:"M j, Y · g:i A" }}</span>
+  </div>
+  <ol class="doc-stepper">
+    {% for step in status_steps %}
+      <li class="doc-step doc-step-{{ step.state }} doc-step-tone-{{ step.tone }}"{% if step.state == 'current' %} aria-current="step"{% endif %}>
+        <span class="sr-only">{% if step.state == 'done' %}Completed: {% elif step.state == 'current' %}Current step: {% elif step.state == 'rejected' %}Dismissed: {% else %}Upcoming: {% endif %}</span>
+        <span class="doc-step-label">
+          <span class="doc-step-dot" aria-hidden="true"></span>
+          {{ step.label }}
+        </span>
+        <p>{{ step.detail }}</p>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<div class="doc-split-layout">
+  <div class="doc-stack">
+    <section class="card">
+      <h2>Resident &amp; concern details</h2>
+      <div class="detail-row"><span>Reference code</span><strong class="doc-ref" translate="no">{{ report.reference_code }}</strong></div>
+      <div class="detail-row"><span>Resident name</span><strong>{{ report.user.get_full_name }}</strong></div>
+      <div class="detail-row"><span>Email address</span><strong>{{ report.user.email }}</strong></div>
+      <div class="detail-row"><span>Contact number</span><strong>{{ report.user.contact_number|default:"Not provided" }}</strong></div>
+      <div class="detail-row"><span>Category</span><strong>{{ report.category }}</strong></div>
+      <div class="detail-row"><span>Location tag</span><strong>{{ report.location_tag }}</strong></div>
+      <div class="detail-row"><span>Description</span><strong>{{ report.description }}</strong></div>
+      {% if report.reviewed_by %}
+        <div class="detail-row"><span>Last reviewed by</span><strong>{{ report.reviewed_by.get_full_name }}</strong></div>
+      {% endif %}
+      {% if report.resolved_at %}
+        <div class="detail-row"><span>Resolved at</span><strong>{{ report.resolved_at|date:"M j, Y · g:i A" }}</strong></div>
+      {% endif %}
+
+      <figure class="concern-photo-frame">
+        <img src="{% url 'concerns:photo' report.pk %}" alt="Photo evidence submitted for {{ report.reference_code }} at {{ report.location_tag }}" loading="lazy" decoding="async">
+        <figcaption class="concern-photo-caption">
+          <span>Attached evidence · {{ report.location_tag }}</span>
+          <a href="{% url 'concerns:photo' report.pk %}" target="_blank" rel="noopener">Open full image</a>
+        </figcaption>
+      </figure>
+
+      {% if report.staff_remarks %}
+        <div class="doc-remarks-box{% if report.status == 'Dismissed' %} is-rejected{% endif %}">
+          <h3>Current staff remarks</h3>
+          <p>{{ report.staff_remarks }}</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Activity history</h2>
+      {% if status_logs %}
+        <ol class="doc-timeline">
+          {% for entry in status_logs %}
+            <li>
+              <div class="doc-timeline-top">
+                <span class="status-badge status-{{ entry.new_status|slugify }}">{{ entry.new_status }}</span>
+                <time datetime="{{ entry.changed_at|date:'c' }}">{{ entry.changed_at|date:"M j, Y · g:i A" }}</time>
+              </div>
+              {% if entry.note %}<p>{{ entry.note }}</p>{% endif %}
+              {% if entry.changed_by %}
+                <div class="doc-timeline-actor">{{ entry.changed_by.get_full_name }} · {{ entry.changed_by.role_label }}</div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="muted">No status changes logged yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="card doc-review-aside" x-data="reviewPresets">
+    <h2>Update concern status</h2>
+    {% if can_transition %}
+      <p class="muted">Status changes are recorded with your staff account and immediately visible to the resident.</p>
+      <div class="doc-presets">
+        <span class="doc-presets-label">Quick remark templates</span>
+        <div class="doc-preset-list">
+          {% if report.status == 'Pending' %}
+            <button type="button" class="doc-preset-chip" x-on:click="applyPreset('In Progress', 'Barangay maintenance crew assigned and scheduled for on-site inspection.')">Dispatch crew (In Progress)</button>
+            <button type="button" class="doc-preset-chip" x-on:click="applyPreset('Dismissed', 'Unable to verify concern or location falls outside barangay jurisdiction. Please resubmit with clearer details.')">Dismiss report</button>
+          {% elif report.status == 'In Progress' %}
+            <button type="button" class="doc-preset-chip" x-on:click="applyPreset('Resolved', 'On-site inspection and repair completed by barangay maintenance team.')">Mark resolved</button>
+          {% endif %}
+        </div>
+      </div>
+      <form method="post" novalidate data-warn-unsaved>
+        {% csrf_token %}
+        {% include 'accounts/form_fields.html' %}
+        <div class="actions">
+          <button class="button" type="submit" data-pending-label="Updating status…">Update status</button>
+          <a class="button button-secondary" href="{% url 'concerns:manage_list' %}">Cancel</a>
+        </div>
+      </form>
+    {% else %}
+      <p class="muted">This report is already marked <strong>{{ report.status }}</strong>. Resolved and dismissed reports are closed and cannot return to Pending.</p>
+      {% if report.is_deletable_by_staff %}
+        <div class="card-actions">
+          <a class="button button-danger" href="{% url 'concerns:admin_delete' report.pk %}">
+            {% include 'accounts/ui_icon.html' with name='trash' %}
+            Remove dismissed record
+          </a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

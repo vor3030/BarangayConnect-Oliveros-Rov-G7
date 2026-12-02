@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=20261202c">
   <link rel="stylesheet" href="{% static 'accounts/resident.css' %}?v=20261202c">
   <link rel="stylesheet" href="{% static 'documents/documents.css' %}?v=20261202c">
+  <link rel="stylesheet" href="{% static 'concerns/concerns.css' %}?v=20261202d">
   <link rel="stylesheet" href="{% static 'accounts/site-motion.css' %}?v=20261202c">
   {% block extra_head %}{% endblock %}
   <script type="module" src="{% static 'accounts/ui/portal.js' %}?v=20261202c"></script>
@@ -29,8 +30,10 @@
       <a href="{% url 'dashboard' %}"{% if 'dashboard' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='home' %}<span>Overview</span></a>
       {% if user.is_staff %}
       <a href="{% url 'documents:manage_list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='clipboard' %}<span>Request queue</span></a>
+      <a href="{% url 'concerns:manage_list' %}"{% if current_app_name == 'concerns' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='flag' %}<span>Concern reports</span></a>
       {% else %}
       <a href="{% url 'documents:list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='document' %}<span>Document requests</span></a>
+      <a href="{% url 'concerns:list' %}"{% if current_app_name == 'concerns' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='flag' %}<span>Community concerns</span></a>
       {% endif %}
       <a href="{% url 'profile' %}"{% if 'profile' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='user' %}<span>My profile</span></a>
       <a href="{% url 'dashboard' %}#portal-help">{% include 'accounts/ui_icon.html' with name='help' %}<span>Help desk</span></a>
@@ -53,14 +56,16 @@
   <header class="site-header">
     <div class="shell header-inner">
       <div class="header-brand">{% include 'accounts/brand.html' %}</div>
-      {% if user.is_authenticated %}<nav class="portal-breadcrumb" aria-label="Breadcrumb"><span translate="no">Barangay Connect</span> <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}{% if 'profile' in current_url_name %}My profile{% elif current_app_name == 'documents' %}Document requests{% else %}Overview{% endif %}{% endblock %}</strong></nav><div class="header-date"><time datetime="{% now 'Y-m-d' %}">{% now "D, M j, Y" %}</time><span class="account-role">{% include 'accounts/ui_icon.html' with name='shield' %}{{ user.role_label }} portal</span></div>{% else %}<span class="header-tagline">Online barangay services and document tracking</span>{% endif %}
+      {% if user.is_authenticated %}<nav class="portal-breadcrumb" aria-label="Breadcrumb"><span translate="no">Barangay Connect</span> <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}{% if 'profile' in current_url_name %}My profile{% elif current_app_name == 'documents' %}Document requests{% elif current_app_name == 'concerns' %}Community concerns{% else %}Overview{% endif %}{% endblock %}</strong></nav><div class="header-date"><time datetime="{% now 'Y-m-d' %}">{% now "D, M j, Y" %}</time><span class="account-role">{% include 'accounts/ui_icon.html' with name='shield' %}{{ user.role_label }} portal</span></div>{% else %}<span class="header-tagline">Online barangay services and document tracking</span>{% endif %}
       <nav class="site-nav" aria-label="Main navigation">
         {% if user.is_authenticated %}
           <a href="{% url 'dashboard' %}"{% if 'dashboard' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='home' %}<span>Overview</span></a>
           {% if user.is_staff %}
           <a href="{% url 'documents:manage_list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='clipboard' %}<span>Queue</span></a>
+          <a href="{% url 'concerns:manage_list' %}"{% if current_app_name == 'concerns' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='flag' %}<span>Concerns</span></a>
           {% else %}
           <a href="{% url 'documents:list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='document' %}<span>Requests</span></a>
+          <a href="{% url 'concerns:list' %}"{% if current_app_name == 'concerns' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='flag' %}<span>Concerns</span></a>
           {% endif %}
           <a href="{% url 'profile' %}"{% if 'profile' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='user' %}<span>Profile</span></a>
           <a href="{% url 'dashboard' %}#portal-help">{% include 'accounts/ui_icon.html' with name='help' %}<span>Help</span></a>

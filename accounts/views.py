@@ -10,6 +10,8 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
+from concerns.models import ConcernReport
+from concerns.views import summarize_concerns
 from documents.models import DocumentRequest
 from documents.views import summarize_requests
 
@@ -90,10 +92,17 @@ def resident_dashboard(request):
     resident_requests = DocumentRequest.objects.filter(user=request.user).select_related(
         "reviewed_by"
     )
+    resident_concerns = (
+        ConcernReport.objects.filter(user=request.user)
+        .select_related("reviewed_by")
+        .defer("photo_data")
+    )
     context = {
         **profile_overview(request.user),
         "request_counts": summarize_requests(resident_requests),
         "recent_requests": resident_requests[:4],
+        "concern_counts": summarize_concerns(resident_concerns),
+        "recent_concerns": resident_concerns[:3],
     }
     return render(request, "accounts/resident_dashboard.html", context)
 
@@ -116,6 +125,7 @@ def admin_dashboard(request):
     context = {
         **counts,
         "request_counts": summarize_requests(all_requests),
+        "concern_counts": summarize_concerns(ConcernReport.objects.all()),
         "pending_queue": all_requests.filter(status=DocumentRequest.Status.PENDING).order_by(
             "created_at", "id"
         )[:5],
