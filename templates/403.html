@@ -1,9 +1,23 @@
 {% extends 'accounts/base.html' %}
-{% block title %}Access denied | Barangay Connect{% endblock %}
+{% block title %}Access denied (403) | Barangay Connect{% endblock %}
+{% block breadcrumb %}Access denied{% endblock %}
 {% block content %}
-<section class="card form-card">
-  <h1>Access denied</h1>
-  <p>Your account does not have access to this page.</p>
-  <a class="button" href="{% url 'dashboard' %}">Go to your dashboard</a>
+<section class="card form-card error-card" aria-labelledby="error-403-title">
+  <span class="error-code-badge error-code-badge-danger">Error 403 · Access denied</span>
+  <h1 id="error-403-title">Access denied</h1>
+  <p>Your account does not have permission to view or modify this page or record. Residents can only access their own requests, and staff tools are limited to authorized barangay staff.</p>
+  <div class="actions">
+    {% if user.is_authenticated %}
+      <a class="button" href="{% url 'dashboard' %}">Go to your dashboard</a>
+      {% if user.is_staff %}
+        <a class="button button-secondary" href="{% url 'documents:manage_list' %}">Open request queue</a>
+      {% else %}
+        <a class="button button-secondary" href="{% url 'documents:list' %}">My document requests</a>
+      {% endif %}
+    {% else %}
+      <a class="button" href="{% url 'login' %}">Sign in</a>
+      <a class="button button-secondary" href="{% url 'home' %}">Return to home</a>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}

@@ -697,3 +697,36 @@ textarea[aria-invalid="true"]:focus {
   background: var(--bc-amber);
   flex: none;
 }
+
+.notice-info {
+  border-color: var(--bc-border);
+  background: var(--bc-inset);
+  color: var(--bc-ink);
+}
+
+/* Custom error cards (403 / 404) */
+.error-card {
+  margin-block: 2rem;
+}
+.error-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .3rem .85rem;
+  margin-bottom: .9rem;
+  border-radius: var(--bc-pill-radius);
+  border: 1px solid #e4c694;
+  background: #fdf6e9;
+  color: var(--bc-amber-ink);
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.error-code-badge-danger {
+  border-color: var(--bc-error-border);
+  background: var(--bc-error-bg);
+  color: var(--bc-error);
+}
+.error-card .actions {
+  margin-top: 1.35rem;
+}
