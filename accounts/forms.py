@@ -1,3 +1,4 @@
+import re
 from io import BytesIO
 
 from django import forms
@@ -6,6 +7,8 @@ from django.forms import ModelForm
 from PIL import Image, ImageOps
 
 from .models import User
+
+CONTACT_NUMBER_RE = re.compile(r"^[+\d\s\-().]+$")
 
 
 class UniqueEmailMixin:
@@ -16,7 +19,26 @@ class UniqueEmailMixin:
         return email
 
 
-class RegistrationForm(UniqueEmailMixin, BaseUserCreationForm):
+class ProfileDetailsValidationMixin:
+    def clean_full_name(self):
+        full_name = " ".join(self.cleaned_data.get("full_name", "").split())
+        if len(full_name) < 2 or sum(ch.isalpha() for ch in full_name) < 2:
+            raise forms.ValidationError("Enter your full name using at least 2 letters.")
+        return full_name
+
+    def clean_contact_number(self):
+        contact = " ".join(self.cleaned_data.get("contact_number", "").split())
+        if not contact:
+            return ""
+        digits = "".join(ch for ch in contact if ch.isdigit())
+        if not CONTACT_NUMBER_RE.match(contact) or not (7 <= len(digits) <= 15):
+            raise forms.ValidationError(
+                "Enter a valid phone number containing 7 to 15 digits."
+            )
+        return contact
+
+
+class RegistrationForm(UniqueEmailMixin, ProfileDetailsValidationMixin, BaseUserCreationForm):
     class Meta:
         model = User
         fields = ("full_name", "username", "email", "contact_number")
@@ -53,7 +75,7 @@ class LoginForm(AuthenticationForm):
         super().__init__(*args, **kwargs)
 
 
-class ProfileForm(UniqueEmailMixin, ModelForm):
+class ProfileForm(UniqueEmailMixin, ProfileDetailsValidationMixin, ModelForm):
     photo = forms.FileField(
         label="Profile photo",
         required=False,
@@ -69,6 +91,8 @@ class ProfileForm(UniqueEmailMixin, ModelForm):
 
     def clean_photo(self):
         upload = self.cleaned_data["photo"]
+        if upload is False:
+            return False
         if upload is None:
             return None
         if upload.size > 5 * 1024 * 1024:

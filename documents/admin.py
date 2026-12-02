@@ -12,6 +12,7 @@ class DocumentRequestLogInline(admin.TabularInline):
 
 @admin.register(DocumentRequest)
 class DocumentRequestAdmin(admin.ModelAdmin):
+    list_select_related = ("user", "reviewed_by")
     list_display = (
         "reference_code",
         "document_type",

@@ -12,6 +12,28 @@ from .models import DocumentRequest, DocumentRequestLog
 
 VALID_STATUSES = {choice for choice, _ in DocumentRequest.Status.choices}
 VALID_DOCUMENT_TYPES = {choice for choice, _ in DocumentRequest.DocumentType.choices}
+MAX_BIGINT_PK = 9_223_372_036_854_775_807
+
+
+def _parse_search_pk(search_query):
+    """Safely extract a bounded positive integer PK from a search string or REQ code."""
+    cleaned = search_query.strip().upper()
+    if cleaned.isdigit():
+        candidate = cleaned
+    elif cleaned.startswith("REQ"):
+        tail = cleaned.rsplit("-", 1)[-1]
+        candidate = "".join(ch for ch in tail if ch.isdigit())
+    else:
+        return None
+    if not candidate:
+        return None
+    try:
+        parsed = int(candidate)
+    except ValueError:
+        return None
+    if 1 <= parsed <= MAX_BIGINT_PK:
+        return parsed
+    return None
 
 
 def summarize_requests(queryset):
@@ -118,7 +140,11 @@ def _save_resident_request(form, user, is_create):
             return doc_request
     except IntegrityError as error:
         constraint = getattr(getattr(error.__cause__, "diag", None), "constraint_name", None)
-        if constraint == "documents_unique_pending_per_user_type":
+        error_text = str(error).lower()
+        if constraint == "documents_unique_pending_per_user_type" or (
+            "documents_documentrequest.user_id, documents_documentrequest.document_type" in error_text
+            or "documents_unique_pending_per_user_type" in error_text
+        ):
             doc_type = form.cleaned_data.get("document_type", "this document")
             form.add_error(
                 "document_type",
@@ -149,12 +175,9 @@ def request_list(request):
 
     if search_query:
         query_filter = Q(document_type__icontains=search_query) | Q(purpose__icontains=search_query)
-        digits = "".join(ch for ch in search_query if ch.isdigit())
-        if digits and (search_query.isdigit() or search_query.upper().startswith("REQ")):
-            try:
-                query_filter |= Q(pk=int(digits[-4:] if search_query.upper().startswith("REQ") else digits))
-            except ValueError:
-                pass
+        parsed_pk = _parse_search_pk(search_query)
+        if parsed_pk is not None:
+            query_filter |= Q(pk=parsed_pk)
         filtered_qs = filtered_qs.filter(query_filter)
 
     return render(
@@ -201,6 +224,11 @@ def request_create(request):
                 f"Request {doc_request.reference_code} for {doc_request.document_type} was submitted and is now Pending review.",
             )
             return redirect("documents:detail", pk=doc_request.pk)
+    elif request.method == "POST":
+        messages.error(
+            request,
+            "Please fix the highlighted errors before submitting your document request.",
+        )
 
     return render(
         request,
@@ -262,6 +290,11 @@ def request_update(request, pk):
         if updated is not None:
             messages.success(request, f"Request {updated.reference_code} was updated.")
             return redirect("documents:detail", pk=updated.pk)
+    elif request.method == "POST":
+        messages.error(
+            request,
+            "Please fix the highlighted errors before saving changes to your request.",
+        )
 
     return render(
         request,
@@ -352,14 +385,9 @@ def admin_request_list(request):
             | Q(user__email__icontains=search_query)
             | Q(user__username__icontains=search_query)
         )
-        digits = "".join(ch for ch in search_query if ch.isdigit())
-        if digits and (search_query.isdigit() or search_query.upper().startswith("REQ")):
-            try:
-                query_filter |= Q(
-                    pk=int(digits[-4:] if search_query.upper().startswith("REQ") else digits)
-                )
-            except ValueError:
-                pass
+        parsed_pk = _parse_search_pk(search_query)
+        if parsed_pk is not None:
+            query_filter |= Q(pk=parsed_pk)
         filtered_qs = filtered_qs.filter(query_filter)
 
     return render(
@@ -448,6 +476,10 @@ def admin_request_review(request, pk):
                 f"Request {doc_request.reference_code} status updated to {new_status}.",
             )
             return redirect("documents:review", pk=doc_request.pk)
+        messages.error(
+            request,
+            "Please fix the highlighted errors before updating this request.",
+        )
 
     return render(
         request,

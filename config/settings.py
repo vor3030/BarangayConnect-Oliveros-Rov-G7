@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -70,18 +71,41 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 POSTGRES_CONN_MAX_AGE = int(os.getenv("POSTGRES_CONN_MAX_AGE", "0"))
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
-if DATABASE_URL:
-    _ssl_mode = os.getenv("POSTGRES_SSLMODE", "").strip().lower()
-    _ssl_require = (
-        _ssl_mode not in {"disable", "allow", "prefer"} if _ssl_mode else not DEBUG
+RUNNING_TESTS = len(sys.argv) > 1 and sys.argv[1] == "test"
+TEST_DATABASE_URL = os.getenv("DJANGO_TEST_DATABASE_URL", "").strip()
+USE_SQLITE_FOR_TESTS = (
+    RUNNING_TESTS
+    and os.getenv("DJANGO_TEST_USE_SQLITE", "True").lower() == "true"
+    and os.getenv("DJANGO_TEST_USE_POSTGRES", "False").lower() != "true"
+)
+
+
+def _parse_database_url(url):
+    is_sqlite = url.lower().startswith("sqlite:")
+    if is_sqlite:
+        return dj_database_url.parse(url, conn_max_age=0)
+    ssl_mode = os.getenv("POSTGRES_SSLMODE", "").strip().lower()
+    ssl_require = (
+        ssl_mode not in {"disable", "allow", "prefer"} if ssl_mode else not DEBUG
     )
+    return dj_database_url.parse(
+        url,
+        conn_max_age=POSTGRES_CONN_MAX_AGE,
+        ssl_require=ssl_require,
+    )
+
+
+if RUNNING_TESTS and TEST_DATABASE_URL:
+    DATABASES = {"default": _parse_database_url(TEST_DATABASE_URL)}
+elif USE_SQLITE_FOR_TESTS:
     DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=POSTGRES_CONN_MAX_AGE,
-            ssl_require=_ssl_require,
-        )
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "test_db.sqlite3",
+        }
     }
+elif DATABASE_URL:
+    DATABASES = {"default": _parse_database_url(DATABASE_URL)}
 else:
     DATABASES = {
         "default": {
@@ -112,6 +136,12 @@ LOGOUT_REDIRECT_URL = "login"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
 
 LANGUAGE_CODE = "en"
 TIME_ZONE = "Asia/Manila"
