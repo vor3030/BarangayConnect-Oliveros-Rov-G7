@@ -62,7 +62,7 @@
   <form class="doc-search-form" method="get" action="{% url 'concerns:manage_list' %}">
     {% if selected_status %}<input type="hidden" name="status" value="{{ selected_status }}">{% endif %}
     <label class="sr-only" for="concern-category-filter">Filter by category</label>
-    <select id="concern-category-filter" name="category" aria-label="Filter by category" onchange="this.form.requestSubmit()">
+    <select id="concern-category-filter" name="category" aria-label="Filter by category" data-auto-submit>
       <option value="">All categories</option>
       {% for value, label in categories %}
         <option value="{{ value }}"{% if selected_category == value %} selected{% endif %}>{{ label }}</option>

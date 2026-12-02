@@ -3,7 +3,7 @@ services:
     name: barangay-connect
     runtime: docker
     plan: free
-    healthCheckPath: /
+    healthCheckPath: /healthz/
     envVars:
       - key: DJANGO_DEBUG
         value: "False"

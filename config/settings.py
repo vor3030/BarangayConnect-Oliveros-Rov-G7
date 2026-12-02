@@ -48,6 +48,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "accounts.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -150,14 +151,37 @@ def _normalize_admin_url_prefix(raw_prefix):
 
 ADMIN_URL_PREFIX = _normalize_admin_url_prefix(os.getenv("DJANGO_ADMIN_URL", "admin/"))
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = (
+    not DEBUG
+    and not RUNNING_TESTS
+    and os.getenv("DJANGO_SECURE_SSL_REDIRECT", "True").lower() == "true"
+)
+SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
+SECURE_HSTS_SECONDS = int(
+    os.getenv("DJANGO_SECURE_HSTS_SECONDS", "31536000" if (not DEBUG and not RUNNING_TESTS) else "0")
+)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG and not RUNNING_TESTS
+# Keep HSTS preload disabled on shared PaaS domains (*.onrender.com); enable via env only for a custom apex domain.
+SECURE_HSTS_PRELOAD = os.getenv("DJANGO_SECURE_HSTS_PRELOAD", "False").lower() == "true"
+if not SECURE_HSTS_PRELOAD:
+    SILENCED_SYSTEM_CHECKS = ["security.W021"]
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 60 * 60 * 8
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
+
+AUTH_RATE_LIMIT_ENABLED = os.getenv("DJANGO_AUTH_RATE_LIMIT_ENABLED", "True").lower() == "true"
+LOGIN_RATE_LIMIT_ACCOUNT_MAX = 5
+LOGIN_RATE_LIMIT_IP_MAX = 15
+LOGIN_RATE_LIMIT_WINDOW_SECONDS = 600
+REGISTER_RATE_LIMIT_IP_MAX = 5
+REGISTER_RATE_LIMIT_WINDOW_SECONDS = 900
 
 LANGUAGE_CODE = "en"
 TIME_ZONE = "Asia/Manila"

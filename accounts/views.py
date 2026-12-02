@@ -2,9 +2,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
+from django.forms.utils import ErrorDict
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -21,12 +22,47 @@ from records.services import record_activity
 
 from .forms import LoginForm, ProfileForm, RegistrationForm
 from .models import ProfilePhoto, User
+from .throttling import (
+    is_login_throttled,
+    is_registration_throttled,
+    record_failed_login,
+    record_registration_attempt,
+    reset_login_throttle,
+)
+
+
+@require_safe
+def healthz(request):
+    return HttpResponse("ok", content_type="text/plain")
+
+
+def _attach_non_field_error(form, message):
+    form._errors = ErrorDict({NON_FIELD_ERRORS: form.error_class([message])})
+    return form
 
 
 class AccountLoginView(LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def post(self, request, *args, **kwargs):
+        identifier = request.POST.get("username", "")
+        if is_login_throttled(request, identifier):
+            form = _attach_non_field_error(
+                self.get_form(),
+                "Too many failed sign-in attempts. Please wait a few minutes and try again.",
+            )
+            return self.render_to_response(self.get_context_data(form=form), status=429)
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        reset_login_throttle(self.request, self.request.POST.get("username", ""))
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        record_failed_login(self.request, self.request.POST.get("username", ""))
+        return super().form_invalid(form)
 
     def get_success_url(self):
         redirect_to = self.get_redirect_url()
@@ -79,8 +115,23 @@ def save_account_form(form):
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
+    if request.method == "POST":
+        if request.POST.get("website", "").strip():
+            form = _attach_non_field_error(
+                RegistrationForm(),
+                "Registration could not be processed. Please try again.",
+            )
+            return render(request, "accounts/register.html", {"form": form}, status=400)
+        if is_registration_throttled(request):
+            form = _attach_non_field_error(
+                RegistrationForm(request.POST),
+                "Too many registration attempts from this network. Please wait a few minutes and try again.",
+            )
+            return render(request, "accounts/register.html", {"form": form}, status=429)
+
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if form.is_valid() and save_account_form(form):
+        record_registration_attempt(request)
         new_account = form.instance
         record_activity(
             new_account,
