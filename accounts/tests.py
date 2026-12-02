@@ -2,6 +2,7 @@ from io import BytesIO
 
 from asgiref.sync import async_to_sync
 from django.contrib.auth import SESSION_KEY, aauthenticate
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -14,6 +15,10 @@ from .models import User
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
 class AccountTests(TestCase):
     password = "Random-school-password-39!"
+
+    def setUp(self):
+        super().setUp()
+        cache.clear()
 
     def make_user(self, username, staff=False):
         return User.objects.create_user(
@@ -391,3 +396,83 @@ class AccountTests(TestCase):
         self.assertEqual(response.headers.get("X-Frame-Options"), "DENY")
         self.assertEqual(response.headers.get("X-Content-Type-Options"), "nosniff")
         self.assertEqual(response.headers.get("Referrer-Policy"), "same-origin")
+        csp = response.headers.get("Content-Security-Policy", "")
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+        self.assertIn("object-src 'none'", csp)
+        self.assertIn("form-action 'self'", csp)
+        self.assertNotIn("script-src 'self' 'unsafe-inline'", csp)
+        self.assertIn("camera=()", response.headers.get("Permissions-Policy", ""))
+
+        health = self.client.get(reverse("healthz"))
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.content, b"ok")
+        self.assertEqual(self.client.post(reverse("healthz")).status_code, 405)
+
+    def test_login_rate_limiting_blocks_brute_force_and_resets_on_success(self):
+        user = self.make_user("maria")
+        attacker_headers = {"HTTP_X_FORWARDED_FOR": "203.0.113.10"}
+
+        for _ in range(5):
+            res = self.client.post(
+                reverse("login"),
+                {"username": user.email, "password": "wrong-password"},
+                **attacker_headers,
+            )
+            self.assertEqual(res.status_code, 200)
+
+        blocked = self.client.post(
+            reverse("login"),
+            {"username": user.email, "password": self.password},
+            **attacker_headers,
+        )
+        self.assertEqual(blocked.status_code, 429)
+        self.assertContains(blocked, "Too many failed sign-in attempts", status_code=429)
+        self.assertNotIn(SESSION_KEY, self.client.session)
+
+        # Different IP can still sign in and resets its own counter on success
+        clean_headers = {"HTTP_X_FORWARDED_FOR": "203.0.113.11"}
+        self.client.post(
+            reverse("login"),
+            {"username": user.email, "password": "wrong-password"},
+            **clean_headers,
+        )
+        ok = self.client.post(
+            reverse("login"),
+            {"username": user.email, "password": self.password},
+            **clean_headers,
+        )
+        self.assertRedirects(ok, reverse("dashboard"), fetch_redirect_response=False)
+
+    def test_registration_honeypot_and_rate_limiting_block_bots(self):
+        bot_res = self.client.post(
+            reverse("register"),
+            self.register_data(website="https://spam.example"),
+        )
+        self.assertEqual(bot_res.status_code, 400)
+        self.assertEqual(User.objects.count(), 0)
+
+        ip_headers = {"HTTP_X_FORWARDED_FOR": "198.51.100.7"}
+        for idx in range(5):
+            ok = self.client.post(
+                reverse("register"),
+                self.register_data(
+                    username=f"resident{idx}",
+                    email=f"resident{idx}@example.com",
+                    full_name=f"Resident Number {idx}",
+                ),
+                **ip_headers,
+            )
+            self.assertRedirects(ok, reverse("login"))
+
+        throttled = self.client.post(
+            reverse("register"),
+            self.register_data(
+                username="resident_extra",
+                email="resident_extra@example.com",
+                full_name="Extra Resident",
+            ),
+            **ip_headers,
+        )
+        self.assertEqual(throttled.status_code, 429)
+        self.assertEqual(User.objects.count(), 5)

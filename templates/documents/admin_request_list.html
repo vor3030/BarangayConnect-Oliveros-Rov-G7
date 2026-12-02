@@ -62,7 +62,7 @@
   <form class="doc-search-form" method="get" action="{% url 'documents:manage_list' %}">
     {% if selected_status %}<input type="hidden" name="status" value="{{ selected_status }}">{% endif %}
     <label class="sr-only" for="queue-type">Filter by document type</label>
-    <select id="queue-type" name="document_type" aria-label="Filter by document type" onchange="this.form.requestSubmit()">
+    <select id="queue-type" name="document_type" aria-label="Filter by document type" data-auto-submit>
       <option value="">All document types</option>
       {% for value, label in document_types %}
         <option value="{{ value }}"{% if selected_type == value %} selected{% endif %}>{{ label }}</option>
