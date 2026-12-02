@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "concerns",
     "announcements",
     "records",
+    "analytics",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
