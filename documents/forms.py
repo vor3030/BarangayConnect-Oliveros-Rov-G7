@@ -54,21 +54,24 @@ class DocumentRequestForm(forms.ModelForm):
         self.fields["copies"].widget.attrs.update({"min": "1", "max": "5", "class": "doc-copies-input"})
 
     def clean_purpose(self):
-        purpose = " ".join(self.cleaned_data["purpose"].split())
-        if len(purpose) < 5:
+        purpose = " ".join(self.cleaned_data.get("purpose", "").split())
+        if len(purpose) < 5 or sum(ch.isalnum() for ch in purpose) < 3:
             raise forms.ValidationError(
                 "Describe the purpose in at least 5 characters so barangay staff can verify your request."
             )
         return purpose
 
     def clean_copies(self):
-        copies = self.cleaned_data["copies"]
-        if copies < 1 or copies > 5:
+        copies = self.cleaned_data.get("copies")
+        if copies is None or copies < 1 or copies > 5:
             raise forms.ValidationError("Request between 1 and 5 copies per submission.")
         return copies
 
     def clean_notes(self):
-        return self.cleaned_data["notes"].strip()
+        notes = self.cleaned_data.get("notes", "").replace("\x00", "").strip()
+        if len(notes) > 1000:
+            raise forms.ValidationError("Additional details must be 1,000 characters or fewer.")
+        return notes
 
     def clean(self):
         cleaned_data = super().clean()
@@ -131,12 +134,16 @@ class DocumentRequestReviewForm(forms.ModelForm):
             self.initial["staff_remarks"] = ""
 
     def clean_staff_remarks(self):
-        return self.cleaned_data["staff_remarks"].strip()
+        remarks = self.cleaned_data.get("staff_remarks", "").replace("\x00", "").strip()
+        if len(remarks) > 1000:
+            raise forms.ValidationError("Staff remarks must be 1,000 characters or fewer.")
+        return remarks
 
     def clean(self):
         cleaned_data = super().clean()
         new_status = cleaned_data.get("status")
         remarks = cleaned_data.get("staff_remarks", "")
+        normalized_remarks = " ".join(remarks.split())
 
         if self.instance.pk and new_status:
             if not self.instance.can_transition_to(new_status):
@@ -144,7 +151,10 @@ class DocumentRequestReviewForm(forms.ModelForm):
                     "status",
                     f"Cannot change status from {self.instance.status} to {new_status}.",
                 )
-            if new_status == DocumentRequest.Status.REJECTED and len(remarks) < 5:
+            if new_status == DocumentRequest.Status.REJECTED and (
+                len(normalized_remarks) < 5
+                or sum(ch.isalnum() for ch in normalized_remarks) < 3
+            ):
                 self.add_error(
                     "staff_remarks",
                     "Provide a clear reason (at least 5 characters) when rejecting a document request.",

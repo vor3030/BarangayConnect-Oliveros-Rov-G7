@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service temporarily unavailable (500) | Barangay Connect</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: #f2f5f4;
+      color: #111e22;
+      font: 1rem/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .error-shell {
+      width: min(36rem, 100%);
+      padding: 2rem;
+      border: 1px solid #d5e0de;
+      border-radius: 1.35rem;
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(13, 21, 24, 0.06);
+    }
+    .brand-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #4b5f66;
+      margin-bottom: 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      background: #fdf1f1;
+      border: 1px solid #e1b5b7;
+      color: #a3262a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+    }
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.85rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0 0 1.4rem;
+      color: #4b5f66;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    a.button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.85rem;
+      padding: 0.6rem 1.3rem;
+      border-radius: 999px;
+      background: #173b35;
+      color: #ffffff;
+      font-weight: 650;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    a.button:hover { background: #0f2a26; }
+    a.button-secondary {
+      background: #ffffff;
+      color: #111e22;
+      border: 1px solid #8da1a6;
+    }
+    a.button-secondary:hover { background: #e6eeec; }
+  </style>
+</head>
+<body>
+  <main class="error-shell" role="main" aria-labelledby="error-500-title">
+    <div class="brand-label">Barangay Connect</div>
+    <span class="badge">Error 500 &middot; Server error</span>
+    <h1 id="error-500-title">Something went wrong on our side</h1>
+    <p>An unexpected error interrupted your request. No technical details are exposed for your security. Please try again in a moment or return to the portal.</p>
+    <div class="actions">
+      <a class="button" href="/dashboard/">Go to dashboard</a>
+      <a class="button button-secondary" href="/">Return to home</a>
+    </div>
+  </main>
+</body>
+</html>
