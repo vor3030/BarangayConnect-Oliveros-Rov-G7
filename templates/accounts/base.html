@@ -7,16 +7,16 @@
   <meta name="theme-color" content="#800000">
   <meta name="description" content="{% block meta_description %}Barangay Connect lets residents request official clearances and certificates online, track approvals in real time, and manage household details.{% endblock %}">
   {% if user.is_authenticated and not is_showcase %}<meta name="robots" content="noindex, nofollow">{% endif %}
-  <link rel="icon" type="image/svg+xml" href="{% static 'accounts/favicon.svg' %}?v=20261202a">
+  <link rel="icon" type="image/svg+xml" href="{% static 'accounts/favicon.svg' %}?v=20261202b">
   <title>{% block title %}Barangay Connect{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'accounts/ui/portal.css' %}?v=20261202a">
-  <link rel="stylesheet" href="{% static 'accounts/theme.css' %}?v=20261202a">
-  <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=20261202a">
-  <link rel="stylesheet" href="{% static 'accounts/resident.css' %}?v=20261202a">
-  <link rel="stylesheet" href="{% static 'documents/documents.css' %}?v=20261202a">
-  <link rel="stylesheet" href="{% static 'accounts/site-motion.css' %}?v=20261202a">
+  <link rel="stylesheet" href="{% static 'accounts/ui/portal.css' %}?v=20261202b">
+  <link rel="stylesheet" href="{% static 'accounts/theme.css' %}?v=20261202b">
+  <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=20261202b">
+  <link rel="stylesheet" href="{% static 'accounts/resident.css' %}?v=20261202b">
+  <link rel="stylesheet" href="{% static 'documents/documents.css' %}?v=20261202b">
+  <link rel="stylesheet" href="{% static 'accounts/site-motion.css' %}?v=20261202b">
   {% block extra_head %}{% endblock %}
-  <script type="module" src="{% static 'accounts/ui/portal.js' %}?v=20261202a"></script>
+  <script type="module" src="{% static 'accounts/ui/portal.js' %}?v=20261202b"></script>
 </head>
 <body class="{% if user.is_authenticated and not is_showcase %}is-portal{% else %}is-public{% endif %}{% if is_showcase %} is-showcase{% endif %}{% block body_class %}{% endblock %}">
   {% with current_url_name=request.resolver_match.url_name|default:'' current_app_name=request.resolver_match.app_name|default:'' %}

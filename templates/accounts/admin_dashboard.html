@@ -1,17 +1,17 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Admin dashboard | Barangay Connect{% endblock %}
+{% block breadcrumb %}Admin dashboard{% endblock %}
 {% block content %}
-<section class="portal-banner" aria-labelledby="admin-welcome-title">
-  <div class="portal-banner-copy">
-    <span class="portal-banner-role">Admin dashboard</span>
-    <h1 id="admin-welcome-title">Welcome, {{ user.get_full_name }}</h1>
+<header class="portal-header">
+  <div class="portal-header-copy">
+    <h1>Welcome, {{ user.get_full_name }}</h1>
     <p>Review incoming resident document requests in order, post pickup remarks, and monitor active resident accounts.</p>
   </div>
-  <div class="portal-banner-actions">
+  <div class="portal-header-actions">
     <a class="button" href="{% url 'documents:manage_list' %}?status=Pending">Pending queue ({{ request_counts.pending_requests }})</a>
     <a class="button button-secondary" href="{% url 'documents:manage_list' %}">Open full request queue</a>
   </div>
-</section>
+</header>
 
 <section class="doc-summary-strip" aria-label="Live request queue overview">
   <article class="doc-summary-item">

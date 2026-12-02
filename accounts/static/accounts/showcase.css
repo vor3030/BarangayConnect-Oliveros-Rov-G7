@@ -1,4 +1,4 @@
-/* Barangay Connect — Public Civic Landing Page (Daylight CIT-U Maroon & Gold) */
+/* Barangay Connect — Public Civic Landing Page (CIT-U Maroon & Gold) */
 
 .is-showcase {
   background: var(--bc-background);
@@ -15,15 +15,18 @@
 }
 
 .landing-shell {
-  width: min(76rem, calc(100% - 3rem));
+  width: min(74rem, calc(100% - 3rem));
   margin-inline: auto;
 }
 
-/* Top Civic Navigation Bar */
+/* Institutional CIT-U Maroon Top Bar */
 .civic-topbar {
-  border-top: 4px solid var(--bc-gold);
-  border-bottom: 1px solid var(--bc-border);
-  background: var(--bc-surface);
+  background: var(--bc-sidebar);
+  border-bottom: 2px solid var(--bc-gold);
+  color: #ffffff;
+}
+.civic-topbar :focus-visible {
+  outline-color: var(--bc-gold);
 }
 .civic-topbar-inner {
   display: flex;
@@ -31,14 +34,27 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .75rem 1.5rem;
-  min-height: 4.75rem;
-  padding-block: .6rem;
+  min-height: 4.65rem;
+  padding-block: .55rem;
 }
+.civic-topbar .brand {
+  color: #ffffff;
+}
+.civic-topbar .brand-mark {
+  color: var(--bc-maroon-dark);
+}
+.civic-topbar .brand-name strong {
+  color: #ffffff;
+}
+.civic-topbar .brand-sub {
+  color: var(--bc-on-dark-muted);
+}
+
 .civic-nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: .25rem .45rem;
+  gap: .15rem .35rem;
 }
 .civic-nav a {
   display: inline-flex;
@@ -46,40 +62,57 @@
   min-height: 2.75rem;
   padding: .45rem .85rem;
   border-radius: var(--bc-control-radius);
-  color: var(--bc-muted);
+  color: var(--bc-on-dark-muted);
   font-size: .92rem;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
   transition: background-color .15s ease-out, color .15s ease-out;
 }
 .civic-nav a:hover {
-  background: var(--bc-maroon-soft);
-  color: var(--bc-maroon);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
+
 .civic-topbar-actions {
   display: flex;
   align-items: center;
-  gap: .55rem;
+  gap: .65rem;
   flex-wrap: wrap;
 }
+.civic-topbar-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .45rem .85rem;
+  border-radius: var(--bc-control-radius);
+  color: #ffffff;
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color .15s ease-out;
+}
+.civic-topbar-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
 
-/* Hero Band — Equal-Edge Split: Clear Headline + Direct Request Starter */
+/* Hero Band — Warm Paper Daylight Surface + Single Elevated Request Panel */
 .civic-hero {
-  background: var(--bc-surface);
+  background: var(--bc-background);
   border-bottom: 1px solid var(--bc-border);
-  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+  padding-block: clamp(2.75rem, 5.5vw, 4.75rem);
 }
 .civic-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
-  gap: clamp(1.75rem, 4vw, 3.25rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: clamp(2rem, 4.5vw, 3.75rem);
   align-items: center;
 }
 .civic-hero-copy h1 {
-  font-size: clamp(2.15rem, 4.2vw, 3.25rem);
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
   font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -.03em;
+  line-height: 1.06;
+  letter-spacing: -.034em;
   color: var(--bc-ink);
   max-width: 15ch;
 }
@@ -87,8 +120,8 @@
   color: var(--bc-maroon);
 }
 .civic-hero-lead {
-  margin: 1.15rem 0 1.6rem;
-  max-width: 48ch;
+  margin: 1.2rem 0 1.75rem;
+  max-width: 46ch;
   font-size: 1.06rem;
   line-height: 1.65;
   color: var(--bc-muted);
@@ -96,238 +129,297 @@
 .civic-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: .7rem;
+  gap: .85rem 1.35rem;
   align-items: center;
 }
+.civic-inline-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.85rem;
+  padding-inline: .2rem;
+  color: var(--bc-maroon);
+  font-size: .95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.civic-inline-cta:hover {
+  color: var(--bc-maroon-deep);
+  text-decoration: underline;
+}
+.civic-inline-cta .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  transition: transform .15s ease-out;
+}
+.civic-inline-cta:hover .ui-icon {
+  transform: translateX(3px);
+}
+
 .civic-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 2rem;
+  gap: 1.1rem;
+  margin: 2.25rem 0 0;
   padding-top: 1.35rem;
   border-top: 1px solid var(--bc-border);
 }
-.civic-facts strong {
-  display: block;
-  font-size: 1.02rem;
-  font-weight: 750;
-  color: var(--bc-maroon);
-  font-variant-numeric: tabular-nums;
-}
-.civic-facts span {
-  display: block;
-  margin-top: .15rem;
-  font-size: .86rem;
+.civic-facts dt {
+  margin: 0 0 .18rem;
+  font-size: .8rem;
+  font-weight: 600;
   color: var(--bc-muted);
 }
-
-/* Direct Quick-Start Document Request Card */
-.quick-request-card {
-  padding: clamp(1.35rem, 2.5vw, 1.85rem);
-  border: 1px solid var(--bc-border);
-  border-top: 4px solid var(--bc-maroon);
-  border-radius: var(--bc-card-radius);
-  background: var(--bc-background);
+.civic-facts dd {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 750;
+  color: var(--bc-ink);
+  font-variant-numeric: tabular-nums;
 }
-.quick-request-card h2 {
+
+/* Elevated White Quick-Request Form Panel (Zero Colored Accent Bars) */
+.quick-request-panel {
+  padding: clamp(1.5rem, 2.8vw, 2rem);
+  border: 1px solid var(--bc-border);
+  border-radius: var(--bc-card-radius);
+  background: var(--bc-surface);
+  box-shadow: 0 1px 2px rgba(31, 22, 22, 0.04), 0 12px 28px -8px rgba(31, 22, 22, 0.09);
+}
+.quick-request-panel h2 {
   font-size: 1.25rem;
   font-weight: 750;
   color: var(--bc-ink);
 }
-.quick-request-card > p {
-  margin: .35rem 0 1.1rem;
-  font-size: .9rem;
+.quick-request-panel > p {
+  margin: .35rem 0 1.2rem;
+  font-size: .92rem;
   color: var(--bc-muted);
 }
-.quick-request-card .form-field {
+.quick-request-panel .form-field {
   margin-block: .85rem;
 }
 .quick-request-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 8.5rem;
+  grid-template-columns: minmax(0, 1fr) 8.25rem;
   gap: .75rem;
   align-items: end;
 }
-.quick-request-card .button {
+.quick-request-panel .button {
   width: 100%;
-  margin-top: .65rem;
+  margin-top: .7rem;
 }
 
 /* Shared Section Rhythm */
-.civic-band-paper {
-  background: var(--bc-background);
-  padding-block: clamp(2.75rem, 5vw, 4.25rem);
-  border-bottom: 1px solid var(--bc-border);
-}
 .civic-band-white {
   background: var(--bc-surface);
-  padding-block: clamp(2.75rem, 5vw, 4.25rem);
+  padding-block: clamp(3rem, 5.5vw, 4.75rem);
+  border-bottom: 1px solid var(--bc-border);
+}
+.civic-band-paper {
+  background: var(--bc-background);
+  padding-block: clamp(3rem, 5.5vw, 4.75rem);
   border-bottom: 1px solid var(--bc-border);
 }
 .civic-section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 2rem;
 }
 .civic-section-head h2 {
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-size: clamp(1.55rem, 2.5vw, 2rem);
   font-weight: 750;
 }
 .civic-section-head p {
-  margin: .4rem 0 0;
+  margin: .45rem 0 0;
   max-width: 56ch;
   color: var(--bc-muted);
-  font-size: .96rem;
+  font-size: .98rem;
 }
 
-/* Available Certificates Directory */
-.cert-grid {
+/* Editorial Ruled Certificate Directory (Replaces Orphan Card Grid) */
+.civic-directory-layout {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: minmax(0, .38fr) minmax(0, .62fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: start;
 }
-.cert-card {
-  display: flex;
-  flex-direction: column;
-  padding: 1.35rem;
-  border: 1px solid var(--bc-border);
-  border-radius: var(--bc-card-radius);
-  background: var(--bc-surface);
-}
-.cert-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: .75rem;
-  margin-bottom: .5rem;
-}
-.cert-card h3 {
-  font-size: 1.05rem;
+.civic-directory-intro h2 {
+  font-size: clamp(1.55rem, 2.5vw, 2rem);
   font-weight: 750;
+}
+.civic-directory-intro p {
+  margin: .7rem 0 0;
+  color: var(--bc-muted);
+  font-size: .96rem;
+  line-height: 1.65;
+}
+.cert-directory {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--bc-border);
+}
+.cert-directory li {
+  border-bottom: 1px solid var(--bc-border);
+}
+.cert-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.15rem .75rem;
+  text-decoration: none;
+  color: var(--bc-ink);
+  transition: background-color .15s ease-out;
+}
+.cert-row:hover {
+  background: #faf6f5;
   color: var(--bc-ink);
 }
-.cert-tag {
-  flex: none;
-  padding: .2rem .6rem;
-  border-radius: var(--bc-pill-radius);
-  background: var(--bc-gold-soft);
-  border: 1px solid var(--bc-gold-border);
-  color: var(--bc-gold-ink);
-  font-size: .76rem;
-  font-weight: 700;
+.cert-row-body {
+  min-width: 0;
 }
-.cert-card p {
-  margin: .35rem 0 1.15rem;
-  font-size: .9rem;
+.cert-row h3 {
+  font-size: 1.06rem;
+  font-weight: 750;
+  color: var(--bc-ink);
+  margin: 0;
+}
+.cert-row:hover h3 {
+  color: var(--bc-maroon);
+}
+.cert-row p {
+  margin: .28rem 0 0;
+  font-size: .92rem;
   color: var(--bc-muted);
-  line-height: 1.55;
+  line-height: 1.5;
+  max-width: 52ch;
 }
-.cert-card-link {
-  margin-top: auto;
+.cert-row-action {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
-  min-height: 2.75rem;
+  flex: none;
   font-size: .9rem;
   font-weight: 700;
   color: var(--bc-maroon);
-  text-decoration: none;
+  white-space: nowrap;
 }
-.cert-card-link:hover {
-  text-decoration: underline;
+.cert-row-action .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  transition: transform .15s ease-out;
+}
+.cert-row:hover .cert-row-action .ui-icon {
+  transform: translateX(3px);
 }
 
-/* 3-Step Civic Process */
-.steps-grid {
+/* Open Editorial 3-Step Sequence (No Boxed Cards) */
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
 }
-.step-card {
-  padding: 1.4rem;
-  border: 1px solid var(--bc-border);
-  border-top: 3px solid var(--bc-gold);
-  border-radius: var(--bc-card-radius);
-  background: var(--bc-background);
+.steps-list li {
+  padding-top: 1.15rem;
+  border-top: 2px solid var(--bc-border);
 }
-.step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  margin-bottom: .85rem;
-  border-radius: var(--bc-control-radius);
-  background: var(--bc-maroon);
-  color: var(--bc-gold);
-  font-size: .9rem;
+.step-index {
+  display: block;
+  font-size: 1.6rem;
   font-weight: 800;
+  line-height: 1;
+  color: var(--bc-maroon);
   font-variant-numeric: tabular-nums;
+  margin-bottom: .85rem;
 }
-.step-card h3 {
+.steps-list h3 {
   font-size: 1.08rem;
-  font-weight: 750;
-  margin-bottom: .4rem;
-}
-.step-card p {
-  margin: 0;
-  font-size: .92rem;
-  color: var(--bc-muted);
-  line-height: 1.6;
-}
-
-/* Two-Column Roles Band: Residents & Barangay Workers */
-.roles-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.35rem;
-}
-.role-card {
-  display: flex;
-  flex-direction: column;
-  padding: 1.6rem;
-  border: 1px solid var(--bc-border);
-  border-radius: var(--bc-card-radius);
-  background: var(--bc-surface);
-}
-.role-card-staff {
-  border-top: 4px solid var(--bc-maroon);
-}
-.role-card-resident {
-  border-top: 4px solid var(--bc-gold);
-}
-.role-card h3 {
-  font-size: 1.25rem;
   font-weight: 750;
   margin-bottom: .45rem;
 }
-.role-card > p {
-  margin: 0 0 1rem;
+.steps-list p {
+  margin: 0;
+  font-size: .94rem;
   color: var(--bc-muted);
+  line-height: 1.65;
+  max-width: 34ch;
+}
+
+/* Architectural Split Role Band: Residents (Daylight) vs. Barangay Workers (CIT-U Maroon) */
+.roles-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--bc-border);
+  border-radius: var(--bc-card-radius);
+  overflow: hidden;
+}
+.role-pane {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.65rem, 3vw, 2.35rem);
+}
+.role-pane-resident {
+  background: var(--bc-background);
+  color: var(--bc-ink);
+}
+.role-pane-staff {
+  background: var(--bc-sidebar);
+  color: #ffffff;
+}
+.role-pane-staff :focus-visible {
+  outline-color: var(--bc-gold);
+}
+.role-pane h3 {
+  font-size: 1.32rem;
+  font-weight: 750;
+  margin-bottom: .45rem;
+}
+.role-pane-staff h3 {
+  color: #ffffff;
+}
+.role-pane > p {
+  margin: 0 0 1.25rem;
+  font-size: .95rem;
+  color: var(--bc-muted);
+}
+.role-pane-staff > p {
+  color: var(--bc-on-dark-muted);
+}
+.role-checklist {
+  list-style: none;
+  margin: 0 0 1.65rem;
+  padding: 0;
+  display: grid;
+  gap: .7rem;
   font-size: .94rem;
 }
-.role-list {
-  margin: 0 0 1.4rem;
-  padding-left: 1.2rem;
-  display: grid;
-  gap: .5rem;
-  color: var(--bc-ink);
-  font-size: .92rem;
+.role-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  line-height: 1.5;
 }
-.role-card .actions {
+.role-checklist .ui-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: .18rem;
+  color: var(--bc-maroon);
+}
+.role-pane-staff .role-checklist .ui-icon {
+  color: var(--bc-gold);
+}
+.role-pane .actions {
   margin-top: auto;
 }
 
 /* Responsive Breakpoints */
 @media (max-width: 64rem) {
-  .civic-hero-grid {
+  .civic-hero-grid,
+  .civic-directory-layout {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .cert-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -339,13 +431,18 @@
     display: none;
   }
   .civic-facts,
-  .cert-grid,
-  .steps-grid,
-  .roles-grid,
+  .steps-list,
+  .roles-split,
   .quick-request-row {
     grid-template-columns: minmax(0, 1fr);
   }
   .civic-hero-actions .button {
     width: 100%;
+  }
+  .cert-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .65rem;
+    padding-inline: .25rem;
   }
 }

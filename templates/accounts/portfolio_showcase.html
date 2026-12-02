@@ -7,7 +7,7 @@
 <meta property="og:title" content="Barangay Connect | Online Barangay Services">
 <meta property="og:description" content="Request official barangay clearances, indigency, and residency certificates online and track every approval step.">
 <link rel="canonical" href="{{ request.build_absolute_uri }}">
-<link rel="stylesheet" href="{% static 'accounts/showcase.css' %}?v=20261202a">
+<link rel="stylesheet" href="{% static 'accounts/showcase.css' %}?v=20261202b">
 {% endblock %}
 {% block content %}
 <div class="showcase" data-showcase>
@@ -21,8 +21,8 @@
         <a href="#roles">Residents &amp; staff</a>
       </nav>
       <div class="civic-topbar-actions">
-        <a class="button button-secondary button-sm" href="{% url 'login' %}">Sign in</a>
-        <a class="button button-sm" href="{% url 'dashboard' %}">Open portal</a>
+        <a class="civic-topbar-link" href="{% url 'login' %}">Sign in</a>
+        <a class="button button-gold button-sm" href="{% url 'dashboard' %}">Open portal</a>
       </div>
     </div>
   </header>
@@ -30,33 +30,33 @@
   <section class="civic-hero" aria-labelledby="hero-title">
     <div class="landing-shell civic-hero-grid">
       <div class="civic-hero-copy">
-        <h1 id="hero-title">Your barangay, <span>services made simple.</span></h1>
+        <h1 id="hero-title">Your barangay,<br><span>services made simple.</span></h1>
         <p class="civic-hero-lead">
-          Apply for barangay clearances and certificates online from your phone or computer. Check when your document is ready, then claim it once at Window 2.
+          Apply for official barangay clearances and certificates from your phone or computer. Follow approval updates online, then claim your document once at Window 2.
         </p>
         <div class="civic-hero-actions">
           <a class="button" href="{% url 'documents:create' %}">Request a document</a>
-          <a class="button button-secondary" href="{% url 'register' %}">Create resident account</a>
+          <a class="civic-inline-cta" href="{% url 'register' %}">Create resident account {% include 'accounts/ui_icon.html' with name='arrow-right' %}</a>
         </div>
-        <div class="civic-facts" aria-label="Service overview">
+        <dl class="civic-facts" aria-label="Service overview">
           <div>
-            <strong>5 certificates</strong>
-            <span>Available to request online</span>
+            <dt>Online documents</dt>
+            <dd>5 official certificates</dd>
           </div>
           <div>
-            <strong>Live tracking</strong>
-            <span>Pending, Approved, Completed</span>
+            <dt>Live updates</dt>
+            <dd>Pending to Completed</dd>
           </div>
           <div>
-            <strong>Mon–Fri, 8 AM–5 PM</strong>
-            <span>Claiming at Window 2 with ID</span>
+            <dt>Window 2 claiming</dt>
+            <dd>Mon–Fri, 8 AM–5 PM</dd>
           </div>
-        </div>
+        </dl>
       </div>
 
-      <aside class="quick-request-card" aria-labelledby="quick-request-title">
+      <aside class="quick-request-panel" aria-labelledby="quick-request-title">
         <h2 id="quick-request-title">Start a document request</h2>
-        <p>Pick your certificate and enter your purpose to begin. You will sign in before submitting.</p>
+        <p>Select your certificate and state your purpose. You will sign in before submitting.</p>
         <form method="get" action="{% url 'documents:create' %}">
           <div class="form-field">
             <label for="launch-doc-type">Document type</label>
@@ -91,123 +91,123 @@
     </div>
   </section>
 
-  <section class="civic-band-paper" id="certificates" aria-labelledby="certificates-title">
-    <div class="landing-shell">
-      <div class="civic-section-head">
-        <div>
-          <h2 id="certificates-title">Available barangay certificates</h2>
-          <p>Choose any official document below to start a request. Bring one valid government or school ID when claiming at the barangay hall.</p>
-        </div>
+  <section class="civic-band-white" id="certificates" aria-labelledby="certificates-title">
+    <div class="landing-shell civic-directory-layout">
+      <div class="civic-directory-intro">
+        <h2 id="certificates-title">Available barangay certificates</h2>
+        <p>Select any certificate to start your request right away. Request 1 to 5 copies per submission, and bring one valid government or school ID when claiming at Window 2.</p>
       </div>
-      <div class="cert-grid">
-        <article class="cert-card">
-          <div class="cert-card-top">
-            <h3>Barangay Clearance</h3>
-            <span class="cert-tag">Most requested</span>
-          </div>
-          <p>For local employment, valid ID applications, and general barangay verification. Request 1 to 5 copies.</p>
-          <a class="cert-card-link" href="{% url 'documents:create' %}?document_type=Barangay+Clearance">Request Barangay Clearance {% include 'accounts/ui_icon.html' with name='arrow-right' %}</a>
-        </article>
-        <article class="cert-card">
-          <div class="cert-card-top">
-            <h3>Certificate of Indigency</h3>
-            <span class="cert-tag">Assistance</span>
-          </div>
-          <p>For medical, hospital, scholarship, or DSWD assistance. State the beneficiary and purpose clearly on the form.</p>
-          <a class="cert-card-link" href="{% url 'documents:create' %}?document_type=Certificate+of+Indigency">Request Certificate of Indigency {% include 'accounts/ui_icon.html' with name='arrow-right' %}</a>
-        </article>
-        <article class="cert-card">
-          <div class="cert-card-top">
-            <h3>Certificate of Residency</h3>
-            <span class="cert-tag">Address proof</span>
-          </div>
-          <p>Confirms your barangay residency for schools, banks, and government applications. Include your purok or street in details.</p>
-          <a class="cert-card-link" href="{% url 'documents:create' %}?document_type=Certificate+of+Residency">Request Certificate of Residency {% include 'accounts/ui_icon.html' with name='arrow-right' %}</a>
-        </article>
-        <article class="cert-card">
-          <div class="cert-card-top">
-            <h3>Barangay Business Clearance</h3>
-            <span class="cert-tag">Business</span>
-          </div>
-          <p>For new or renewing local business permits. Add your business trade name and purok location for faster review.</p>
-          <a class="cert-card-link" href="{% url 'documents:create' %}?document_type=Barangay+Business+Clearance">Request Business Clearance {% include 'accounts/ui_icon.html' with name='arrow-right' %}</a>
-        </article>
-        <article class="cert-card">
-          <div class="cert-card-top">
-            <h3>First-Time Jobseeker Certificate</h3>
-            <span class="cert-tag">RA 11261</span>
-          </div>
-          <p>Issued to eligible first-time jobseekers for pre-employment document fee waivers under RA 11261.</p>
-          <a class="cert-card-link" href="{% url 'documents:create' %}?document_type=First-Time+Jobseeker+Certificate">Request Jobseeker Certificate {% include 'accounts/ui_icon.html' with name='arrow-right' %}</a>
-        </article>
-      </div>
+      <ul class="cert-directory">
+        <li>
+          <a class="cert-row" href="{% url 'documents:create' %}?document_type=Barangay+Clearance">
+            <div class="cert-row-body">
+              <h3>Barangay Clearance</h3>
+              <p>For local employment, valid ID applications, and general barangay verification.</p>
+            </div>
+            <span class="cert-row-action">Request {% include 'accounts/ui_icon.html' with name='arrow-right' %}</span>
+          </a>
+        </li>
+        <li>
+          <a class="cert-row" href="{% url 'documents:create' %}?document_type=Certificate+of+Indigency">
+            <div class="cert-row-body">
+              <h3>Certificate of Indigency</h3>
+              <p>For medical, hospital, scholarship, or DSWD assistance. State the beneficiary clearly.</p>
+            </div>
+            <span class="cert-row-action">Request {% include 'accounts/ui_icon.html' with name='arrow-right' %}</span>
+          </a>
+        </li>
+        <li>
+          <a class="cert-row" href="{% url 'documents:create' %}?document_type=Certificate+of+Residency">
+            <div class="cert-row-body">
+              <h3>Certificate of Residency</h3>
+              <p>Confirms your barangay address for schools, banks, and government requirements.</p>
+            </div>
+            <span class="cert-row-action">Request {% include 'accounts/ui_icon.html' with name='arrow-right' %}</span>
+          </a>
+        </li>
+        <li>
+          <a class="cert-row" href="{% url 'documents:create' %}?document_type=Barangay+Business+Clearance">
+            <div class="cert-row-body">
+              <h3>Barangay Business Clearance</h3>
+              <p>For new or renewing local business permits. Include your trade name and purok.</p>
+            </div>
+            <span class="cert-row-action">Request {% include 'accounts/ui_icon.html' with name='arrow-right' %}</span>
+          </a>
+        </li>
+        <li>
+          <a class="cert-row" href="{% url 'documents:create' %}?document_type=First-Time+Jobseeker+Certificate">
+            <div class="cert-row-body">
+              <h3>First-Time Jobseeker Certificate</h3>
+              <p>Issued under RA 11261 for eligible first-time jobseekers waiving government document fees.</p>
+            </div>
+            <span class="cert-row-action">Request {% include 'accounts/ui_icon.html' with name='arrow-right' %}</span>
+          </a>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section class="civic-band-white" id="how-it-works" aria-labelledby="steps-title">
+  <section class="civic-band-paper" id="how-it-works" aria-labelledby="steps-title">
     <div class="landing-shell">
       <div class="civic-section-head">
-        <div>
-          <h2 id="steps-title">How online requesting works</h2>
-          <p>Three clear steps from submitting your form at home to picking up your signed document.</p>
-        </div>
+        <h2 id="steps-title">How online requesting works</h2>
+        <p>From submitting your form at home to claiming your signed certificate at the hall.</p>
       </div>
-      <div class="steps-grid">
-        <article class="step-card">
-          <span class="step-num" aria-hidden="true">01</span>
+      <ol class="steps-list">
+        <li>
+          <span class="step-index" aria-hidden="true">1</span>
           <h3>Submit your request online</h3>
-          <p>Choose your certificate, enter your purpose and number of copies, and receive a tracking reference code right away.</p>
-        </article>
-        <article class="step-card">
-          <span class="step-num" aria-hidden="true">02</span>
+          <p>Pick your certificate, enter your purpose and copy count, and receive a tracking reference code right away.</p>
+        </li>
+        <li>
+          <span class="step-index" aria-hidden="true">2</span>
           <h3>Wait for staff verification</h3>
-          <p>Barangay workers review pending requests in order, verify your details, and post pickup instructions or remarks directly on your tracker.</p>
-        </article>
-        <article class="step-card">
-          <span class="step-num" aria-hidden="true">03</span>
-          <h3>Claim at Window 2</h3>
-          <p>Visit the barangay hall once your status shows Approved. Present a valid ID and your reference code to claim your certificate.</p>
-        </article>
-      </div>
+          <p>Barangay workers review pending requests in order, verify your details, and post pickup instructions directly on your tracker.</p>
+        </li>
+        <li>
+          <span class="step-index" aria-hidden="true">3</span>
+          <h3>Claim once at Window 2</h3>
+          <p>Visit the barangay hall when your status shows Approved. Present a valid ID and your reference code to claim your certificate.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <section class="civic-band-paper" id="roles" aria-labelledby="roles-title">
+  <section class="civic-band-white" id="roles" aria-labelledby="roles-title">
     <div class="landing-shell">
       <div class="civic-section-head">
-        <div>
-          <h2 id="roles-title">Designed for residents and barangay workers</h2>
-          <p>Each account sees only the tools and records needed for its role.</p>
-        </div>
+        <h2 id="roles-title">Built for residents and barangay workers</h2>
+        <p>Each account sees only the tools and records needed for its role.</p>
       </div>
-      <div class="roles-grid">
-        <article class="role-card role-card-resident">
-          <h3>For barangay residents</h3>
-          <p>Handle document requests without repeat trips to the hall.</p>
-          <ul class="role-list">
-            <li>Submit clearance and certificate requests from phone or desktop</li>
-            <li>Edit or cancel your request while it is still Pending</li>
-            <li>Track Pending, Approved, and Completed updates with staff remarks</li>
-            <li>Keep your contact number and profile details up to date</li>
+      <div class="roles-split">
+        <section class="role-pane role-pane-resident" aria-labelledby="role-residents-title">
+          <h3 id="role-residents-title">For barangay residents</h3>
+          <p>Handle document requests without repeat trips or manual logbooks.</p>
+          <ul class="role-checklist">
+            <li>{% include 'accounts/ui_icon.html' with name='check' %}<span>Submit clearance and certificate requests from phone or desktop</span></li>
+            <li>{% include 'accounts/ui_icon.html' with name='check' %}<span>Edit or cancel your request while its status is still Pending</span></li>
+            <li>{% include 'accounts/ui_icon.html' with name='check' %}<span>Follow Pending, Approved, and Completed updates with staff remarks</span></li>
+            <li>{% include 'accounts/ui_icon.html' with name='check' %}<span>Keep your contact number and profile details up to date</span></li>
           </ul>
           <div class="actions">
             <a class="button" href="{% url 'register' %}">Create resident account</a>
             <a class="button button-secondary" href="{% url 'login' %}">Sign in</a>
           </div>
-        </article>
-        <article class="role-card role-card-staff">
-          <h3>For barangay workers</h3>
-          <p>Manage incoming applications in one organized queue.</p>
-          <ul class="role-list">
-            <li>Review oldest Pending requests first so no resident is missed</li>
-            <li>Filter by status, certificate type, resident name, or reference code</li>
-            <li>Approve, complete, or return requests with clear staff remarks</li>
-            <li>Keep a timestamped history log for every status change</li>
+        </section>
+
+        <section class="role-pane role-pane-staff" aria-labelledby="role-staff-title">
+          <h3 id="role-staff-title">For barangay workers</h3>
+          <p>Review and release incoming applications in one orderly queue.</p>
+          <ul class="role-checklist">
+            <li>{% include 'accounts/ui_icon.html' with name='check' %}<span>Process oldest Pending requests first so no resident is missed</span></li>
+            <li>{% include 'accounts/ui_icon.html' with name='check' %}<span>Filter by status, certificate type, resident name, or reference code</span></li>
+            <li>{% include 'accounts/ui_icon.html' with name='check' %}<span>Approve, complete, or return requests with clear staff remarks</span></li>
+            <li>{% include 'accounts/ui_icon.html' with name='check' %}<span>Maintain a timestamped audit trail for every status change</span></li>
           </ul>
           <div class="actions">
-            <a class="button" href="{% url 'login' %}">Staff sign in</a>
+            <a class="button button-gold" href="{% url 'login' %}">Staff sign in</a>
           </div>
-        </article>
+        </section>
       </div>
     </div>
   </section>

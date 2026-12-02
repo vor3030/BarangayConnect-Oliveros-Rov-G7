@@ -6,11 +6,18 @@
   display: none;
 }
 
-/* Authenticated Portal Shell */
+/* Authenticated Portal Shell (Operate Mode — Fixed Rem Type Scale) */
 .is-portal {
   padding-left: 15.5rem;
 }
-
+.is-portal h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.is-portal h2 {
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
 .is-portal .shell {
   width: min(72rem, calc(100% - 3rem));
 }
@@ -24,7 +31,6 @@
   width: 15.5rem;
   padding: 1.35rem 1rem 1.15rem;
   background: var(--bc-sidebar);
-  border-top: 4px solid var(--bc-gold);
   border-right: 1px solid var(--bc-maroon-dark);
   color: #ffffff;
   overflow-y: auto;
@@ -50,7 +56,7 @@
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: .3rem;
+  gap: .28rem;
   margin-top: 1.75rem;
 }
 
@@ -58,14 +64,13 @@
   display: flex;
   align-items: center;
   gap: .75rem;
-  padding: .68rem .9rem;
+  padding: .66rem .9rem;
   border-radius: var(--bc-control-radius);
   color: var(--bc-on-dark-muted);
   font-size: .92rem;
   font-weight: 600;
   text-decoration: none;
-  min-height: 2.85rem;
-  border: 1px solid transparent;
+  min-height: 2.8rem;
   transition: background-color .15s ease-out, color .15s ease-out;
 }
 
@@ -78,7 +83,6 @@
   color: var(--bc-maroon-deep);
   background: #ffffff;
   font-weight: 750;
-  border-left: 3px solid var(--bc-gold);
 }
 
 .sidebar-nav a:hover:not([aria-current="page"]) {
@@ -89,7 +93,7 @@
 .sidebar-footer {
   margin-top: auto;
   padding-top: 1.1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .sidebar-account {
@@ -158,11 +162,10 @@
   display: none;
 }
 .is-portal .site-header {
-  border-top: 0;
   background: var(--bc-surface);
   border-bottom: 1px solid var(--bc-border);
 }
-.is-portal .header-inner { min-height: 4.1rem; }
+.is-portal .header-inner { min-height: 4rem; }
 .is-portal .portal-breadcrumb {
   display: flex;
   align-items: center;
@@ -187,12 +190,12 @@
   display: inline-flex;
   align-items: center;
   gap: .38rem;
-  padding: .34rem .8rem;
+  padding: .32rem .78rem;
   border: 1px solid var(--bc-maroon-border);
   background: var(--bc-maroon-soft);
   border-radius: var(--bc-pill-radius);
   color: var(--bc-maroon);
-  font-size: .82rem;
+  font-size: .8rem;
   font-weight: 700;
 }
 .account-role .ui-icon {
@@ -201,61 +204,38 @@
   color: var(--bc-maroon);
 }
 
-/* Daylight Dashboard Welcome Banner */
-.portal-banner {
+/* Open Portal Page Header (Matches Document Pages — Zero Redundant Box Wrapper) */
+.portal-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 1.25rem 2rem;
-  padding: clamp(1.35rem, 2.6vw, 1.85rem);
-  margin-bottom: 1.35rem;
-  border: 1px solid var(--bc-border);
-  border-left: 5px solid var(--bc-maroon);
-  border-radius: var(--bc-card-radius);
-  background: var(--bc-surface);
-  box-shadow: 0 1px 2px rgba(31, 22, 22, 0.04);
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
 }
-.portal-banner-copy {
-  max-width: 44rem;
+.portal-header-copy {
+  flex: 1 1 22rem;
+  max-width: 36rem;
 }
-.portal-banner-role {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  margin-bottom: .5rem;
-  padding: .2rem .68rem;
-  border-radius: var(--bc-pill-radius);
-  background: var(--bc-gold-soft);
-  border: 1px solid var(--bc-gold-border);
-  color: var(--bc-gold-ink);
-  font-size: .8rem;
-  font-weight: 700;
-}
-.portal-banner h1 {
-  font-size: clamp(1.65rem, 2.6vw, 2.15rem);
-  font-weight: 750;
-  color: var(--bc-ink);
-}
-.portal-banner p {
-  margin: .45rem 0 0;
+.portal-header p {
+  margin: .38rem 0 0;
   color: var(--bc-muted);
   font-size: .95rem;
 }
-.portal-banner-actions {
+.portal-header-actions {
   display: flex;
   flex-wrap: wrap;
   gap: .65rem;
   align-items: center;
 }
 
-/* Summary Stat Strip */
+/* Semantic Stat Icons */
 .stat-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: var(--bc-control-radius);
   color: var(--bc-maroon);
   background: var(--bc-maroon-soft);
@@ -272,24 +252,20 @@
   color: var(--bc-error);
   background: var(--bc-error-bg);
 }
-.stat-icon .ui-icon { width: 1.2rem; height: 1.2rem; }
+.stat-icon .ui-icon { width: 1.18rem; height: 1.18rem; }
 
-/* Quick Certificate Shortcut Strip */
+/* Open Quick Certificate Shortcut Bar (Flattened Directly onto Page Canvas) */
 .quick-doc-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
-  margin-bottom: 1.35rem;
-  padding: .85rem 1.1rem;
-  border-radius: var(--bc-card-radius);
-  border: 1px solid var(--bc-border);
-  background: var(--bc-surface);
+  margin-bottom: 1.5rem;
 }
 .quick-doc-label {
   font-size: .86rem;
   font-weight: 700;
-  color: var(--bc-ink);
+  color: var(--bc-muted);
   margin-right: .35rem;
 }
 .quick-doc-chip {
@@ -300,17 +276,20 @@
   padding: .42rem .9rem;
   border-radius: var(--bc-control-radius);
   border: 1px solid var(--bc-border);
-  background: var(--bc-background);
+  background: var(--bc-surface);
   color: var(--bc-ink);
   font-size: .86rem;
   font-weight: 650;
   text-decoration: none;
-  transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out;
+  transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out, transform .1s ease-out;
 }
 .quick-doc-chip:hover {
   background: var(--bc-maroon);
   border-color: var(--bc-maroon);
   color: #ffffff;
+}
+.quick-doc-chip:active {
+  transform: translateY(1px);
 }
 
 /* Dashboard Lower Split Grid */
@@ -342,26 +321,25 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 3.15rem;
-  height: 3.15rem;
+  width: 3.1rem;
+  height: 3.1rem;
   background: var(--bc-maroon);
   color: var(--bc-gold);
   border-radius: 50%;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 750;
   object-fit: cover;
 }
-.profile-snapshot h2 { font-size: 1.18rem; font-weight: 700; }
+.profile-snapshot h2 { font-size: 1.12rem; font-weight: 700; }
 .profile-snapshot p { margin: .15rem 0 0; font-size: .88rem; color: var(--bc-muted); }
 
-/* Daylight Readiness / Staff Account Highlight Card */
+/* Daylight Readiness / Staff Account Highlight Card (Uniform Border, Subtle Tint) */
 .community-note {
   background: #fdf9f9;
   border-color: var(--bc-maroon-border);
-  border-top: 3px solid var(--bc-gold);
 }
 .community-note h2 {
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 700;
   color: var(--bc-ink);
   margin-bottom: .35rem;
@@ -387,7 +365,7 @@
   appearance: none;
   display: block;
   width: 100%;
-  height: .55rem;
+  height: .5rem;
   border: 0;
   border-radius: var(--bc-pill-radius);
   overflow: hidden;
@@ -418,7 +396,7 @@
   scroll-margin-block: 2rem 7rem;
 }
 .portal-help h2 {
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   font-weight: 700;
 }
 .portal-help > div > p {
@@ -479,13 +457,12 @@
   text-align: center;
   padding: 2rem 1.5rem 1.75rem;
   border-radius: var(--bc-card-radius);
-  background: var(--bc-maroon);
-  border-top: 4px solid var(--bc-gold);
+  background: var(--bc-sidebar);
   color: #ffffff;
 }
 .profile-identity-name {
   font-family: var(--bc-display);
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   font-weight: 700;
   line-height: 1.25;
   color: #ffffff;
@@ -517,8 +494,8 @@
   min-height: 2.75rem;
   padding: .45rem 1rem;
   border-radius: var(--bc-control-radius);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
   font-size: .86rem;
   font-weight: 650;
@@ -526,7 +503,7 @@
   transition: background-color .15s ease-out;
 }
 .profile-photo-link:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 .profile-photo-link .ui-icon { width: .95rem; height: .95rem; }
@@ -538,11 +515,6 @@
   align-items: center;
   gap: 1rem;
   margin-bottom: .75rem;
-}
-.profile-details h1,
-.form-card .profile-heading h1 {
-  font-size: clamp(1.55rem, 2.2vw, 1.95rem);
-  font-weight: 750;
 }
 .profile-data {
   display: grid;
@@ -570,9 +542,9 @@
 }
 .profile-actions form { margin: 0; }
 
-/* Clean Daylight Auth Pages (Login & Register) */
+/* Daylight Auth Pages (Login & Register) */
 .is-auth-page main {
-  padding-block: clamp(1.5rem, 3.5vw, 2.75rem);
+  padding-block: clamp(1.75rem, 3.8vw, 3rem);
 }
 
 .auth-layout {
@@ -584,24 +556,23 @@
   border-radius: var(--bc-card-radius);
   background: var(--bc-surface);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(31, 22, 22, 0.05);
+  box-shadow: 0 1px 2px rgba(31, 22, 22, 0.04), 0 12px 28px -8px rgba(31, 22, 22, 0.08);
 }
 
 .auth-intro {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding: clamp(1.75rem, 3.2vw, 2.5rem);
-  background: var(--bc-maroon);
-  border-top: 4px solid var(--bc-gold);
+  gap: 1.75rem;
+  padding: clamp(1.85rem, 3.2vw, 2.6rem);
+  background: var(--bc-sidebar);
   color: #ffffff;
 }
 .auth-intro h2 {
-  font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+  font-size: 1.75rem;
   font-weight: 750;
   color: #ffffff;
-  line-height: 1.2;
+  line-height: 1.18;
 }
 .auth-intro-lead {
   margin: .75rem 0 0;
@@ -614,23 +585,27 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1rem;
+  gap: 1.1rem;
 }
 .auth-guide-list li {
   display: flex;
   align-items: flex-start;
-  gap: .75rem;
+  gap: .8rem;
 }
 .auth-guide-icon {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: var(--bc-control-radius);
-  background: rgba(244, 180, 0, 0.16);
-  border: 1px solid rgba(244, 180, 0, 0.4);
+  width: 2rem;
+  height: 2rem;
+  margin-top: .08rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22);
   color: var(--bc-gold);
+}
+.auth-guide-icon .ui-icon {
+  width: 1.05rem;
+  height: 1.05rem;
 }
 .auth-guide-list strong {
   display: block;
@@ -639,13 +614,14 @@
 }
 .auth-guide-list span {
   display: block;
-  font-size: .84rem;
+  font-size: .85rem;
   color: var(--bc-on-dark-muted);
-  margin-top: .15rem;
+  margin-top: .16rem;
+  line-height: 1.5;
 }
 .auth-intro-footer {
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
   font-size: .82rem;
   color: var(--bc-on-dark-muted);
 }
@@ -657,10 +633,10 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  padding: clamp(1.85rem, 3.5vw, 2.75rem);
 }
 .auth-form h1 {
-  font-size: clamp(1.55rem, 2.3vw, 1.95rem);
+  font-size: 1.75rem;
   font-weight: 750;
 }
 .form-description {
@@ -671,7 +647,7 @@
 }
 .auth-layout .button {
   width: 100%;
-  margin-top: .4rem;
+  margin-top: .45rem;
 }
 .form-switch {
   text-align: center;
@@ -705,7 +681,7 @@
   .is-portal .portal-breadcrumb { display: none; }
   .is-portal .header-brand { display: block; }
   .is-portal .site-header {
-    border-top: 3px solid var(--bc-gold);
+    border-top: 2px solid var(--bc-gold);
     background: var(--bc-surface);
   }
   .is-portal .site-nav {
@@ -765,6 +741,5 @@
   .portal-help,
   .profile-layout,
   .profile-data { grid-template-columns: minmax(0, 1fr); }
-  .portal-banner { padding: 1.25rem; }
-  .portal-banner-actions .button { width: 100%; }
+  .portal-header-actions .button { width: 100%; }
 }
