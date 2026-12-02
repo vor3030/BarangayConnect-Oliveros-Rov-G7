@@ -1,0 +1,71 @@
+/* Barangay Connect — Records & History Logbook (CIT-U Maroon & Gold) */
+
+.records-filter-form input[type="date"] {
+  width: auto;
+  min-width: 9.5rem;
+  min-height: 2.75rem;
+  padding: .42rem .75rem;
+  font-size: .88rem;
+  border-radius: var(--bc-control-radius);
+}
+
+.record-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  align-items: center;
+}
+
+.record-action-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: .2rem .6rem;
+  border-radius: var(--bc-pill-radius);
+  font-size: .75rem;
+  font-weight: 700;
+  border: 1px solid var(--bc-border);
+  background: var(--bc-inset);
+  color: var(--bc-ink);
+}
+.record-action-tag.action-created,
+.record-action-tag.action-registered {
+  background: var(--bc-success-bg);
+  border-color: var(--bc-success-border);
+  color: var(--bc-success);
+}
+.record-action-tag.action-status-changed,
+.record-action-tag.action-updated {
+  background: var(--bc-gold-soft);
+  border-color: var(--bc-gold-border);
+  color: var(--bc-gold-ink);
+}
+.record-action-tag.action-removed {
+  background: var(--bc-error-bg);
+  border-color: var(--bc-error-border);
+  color: var(--bc-error);
+}
+
+.record-summary-cell p {
+  margin: 0;
+  font-size: .9rem;
+  color: var(--bc-ink);
+  max-width: 44ch;
+}
+.record-state-transition {
+  display: inline-block;
+  margin-top: .25rem;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--bc-maroon);
+}
+
+.records-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .9rem 1.1rem;
+  border-top: 1px solid var(--bc-border);
+  background: var(--bc-surface);
+}

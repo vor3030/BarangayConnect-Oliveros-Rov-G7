@@ -4,11 +4,14 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
 from announcements.models import Notification
 from announcements.services import notify_user
+from records.models import ActivityLog
+from records.services import record_activity
 
 from .forms import DocumentRequestForm, DocumentRequestReviewForm
 from .models import DocumentRequest, DocumentRequestLog
@@ -112,6 +115,15 @@ def _save_resident_request(form, user, is_create):
                     new_status=DocumentRequest.Status.PENDING,
                     note="Document request submitted by resident.",
                 )
+                record_activity(
+                    user,
+                    module=ActivityLog.Module.DOCUMENTS,
+                    action=ActivityLog.Action.CREATED,
+                    target_reference=doc_request.reference_code,
+                    target_url=reverse("documents:review", args=[doc_request.pk]),
+                    summary=f"Submitted {doc_request.document_type} request ({doc_request.copies} cop{'y' if doc_request.copies == 1 else 'ies'}).",
+                    new_state=DocumentRequest.Status.PENDING,
+                )
                 return doc_request
 
             locked = DocumentRequest.objects.select_for_update().get(pk=form.instance.pk)
@@ -139,6 +151,16 @@ def _save_resident_request(form, user, is_create):
                     previous_status=DocumentRequest.Status.PENDING,
                     new_status=DocumentRequest.Status.PENDING,
                     note=f"Resident updated: {', '.join(changed_labels)}.",
+                )
+                record_activity(
+                    user,
+                    module=ActivityLog.Module.DOCUMENTS,
+                    action=ActivityLog.Action.UPDATED,
+                    target_reference=doc_request.reference_code,
+                    target_url=reverse("documents:review", args=[doc_request.pk]),
+                    summary=f"Resident updated {', '.join(changed_labels)}.",
+                    previous_state=DocumentRequest.Status.PENDING,
+                    new_state=DocumentRequest.Status.PENDING,
                 )
             return doc_request
     except IntegrityError as error:
@@ -343,6 +365,15 @@ def request_delete(request, pk):
             reference_code = locked.reference_code
             document_type = locked.document_type
             locked.delete()
+            record_activity(
+                request.user,
+                module=ActivityLog.Module.DOCUMENTS,
+                action=ActivityLog.Action.REMOVED,
+                target_reference=reference_code,
+                summary=f"Resident cancelled pending {document_type} request.",
+                previous_state=DocumentRequest.Status.PENDING,
+                new_state="Cancelled",
+            )
         messages.success(
             request,
             f"Request {reference_code} ({document_type}) was cancelled and removed.",
@@ -484,6 +515,16 @@ def admin_request_review(request, pk):
                     ),
                     link_url=locked.get_absolute_url(),
                 )
+                record_activity(
+                    request.user,
+                    module=ActivityLog.Module.DOCUMENTS,
+                    action=ActivityLog.Action.STATUS_CHANGED,
+                    target_reference=locked.reference_code,
+                    target_url=reverse("documents:review", args=[locked.pk]),
+                    summary=remarks or f"Staff updated {locked.document_type} request to {new_status}.",
+                    previous_state=previous_status,
+                    new_state=new_status,
+                )
             messages.success(
                 request,
                 f"Request {doc_request.reference_code} status updated to {new_status}.",
@@ -539,6 +580,15 @@ def admin_request_delete(request, pk):
             reference_code = locked.reference_code
             document_type = locked.document_type
             locked.delete()
+            record_activity(
+                request.user,
+                module=ActivityLog.Module.DOCUMENTS,
+                action=ActivityLog.Action.REMOVED,
+                target_reference=reference_code,
+                summary=f"Staff removed rejected {document_type} request.",
+                previous_state=DocumentRequest.Status.REJECTED,
+                new_state="Removed",
+            )
         messages.success(
             request,
             f"Rejected request {reference_code} ({document_type}) was permanently removed.",

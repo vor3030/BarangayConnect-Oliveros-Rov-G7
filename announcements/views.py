@@ -7,6 +7,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from records.models import ActivityLog
+from records.services import record_activity
+
 from .forms import AnnouncementForm
 from .models import Announcement, Notification
 from .services import broadcast_announcement, sanitize_internal_link
@@ -83,6 +86,15 @@ def announcement_create(request):
             announcement.author = request.user
             announcement.save()
             notified = broadcast_announcement(announcement)
+            record_activity(
+                request.user,
+                module=ActivityLog.Module.ANNOUNCEMENTS,
+                action=ActivityLog.Action.CREATED,
+                target_reference=announcement.title[:120],
+                target_url=announcement.get_absolute_url(),
+                summary=f"Published {announcement.category} announcement (notified {notified} residents).",
+                new_state="Published",
+            )
         messages.success(
             request,
             f"Announcement \"{announcement.title}\" was published and delivered to {notified} active resident"
@@ -116,6 +128,14 @@ def announcement_update(request, pk):
     if form.is_valid():
         with transaction.atomic():
             updated = form.save()
+            record_activity(
+                request.user,
+                module=ActivityLog.Module.ANNOUNCEMENTS,
+                action=ActivityLog.Action.UPDATED,
+                target_reference=updated.title[:120],
+                target_url=updated.get_absolute_url(),
+                summary=f"Updated {updated.category} announcement.",
+            )
         messages.success(request, f"Announcement \"{updated.title}\" was updated.")
         return redirect("announcements:detail", pk=updated.pk)
     elif request.method == "POST":
@@ -142,6 +162,15 @@ def announcement_delete(request, pk):
         title = announcement.title
         with transaction.atomic():
             announcement.delete()
+            record_activity(
+                request.user,
+                module=ActivityLog.Module.ANNOUNCEMENTS,
+                action=ActivityLog.Action.REMOVED,
+                target_reference=title[:120],
+                summary=f"Removed {announcement.category} announcement.",
+                previous_state="Published",
+                new_state="Removed",
+            )
         messages.success(request, f"Announcement \"{title}\" was removed.")
         return redirect("announcements:list")
 
