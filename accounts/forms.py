@@ -69,6 +69,8 @@ class ProfileForm(UniqueEmailMixin, ModelForm):
 
     def clean_photo(self):
         upload = self.cleaned_data["photo"]
+        if upload is False:
+            return False
         if upload is None:
             return None
         if upload.size > 5 * 1024 * 1024:

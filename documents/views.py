@@ -118,7 +118,11 @@ def _save_resident_request(form, user, is_create):
             return doc_request
     except IntegrityError as error:
         constraint = getattr(getattr(error.__cause__, "diag", None), "constraint_name", None)
-        if constraint == "documents_unique_pending_per_user_type":
+        error_text = str(error).lower()
+        if constraint == "documents_unique_pending_per_user_type" or (
+            "documents_documentrequest.user_id, documents_documentrequest.document_type" in error_text
+            or "documents_unique_pending_per_user_type" in error_text
+        ):
             doc_type = form.cleaned_data.get("document_type", "this document")
             form.add_error(
                 "document_type",
