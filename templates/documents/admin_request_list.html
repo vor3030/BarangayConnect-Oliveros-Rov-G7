@@ -19,7 +19,7 @@
     </div>
   </article>
   <article class="doc-summary-item">
-    <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='check' %}</span>
+    <span class="stat-icon success-icon">{% include 'accounts/ui_icon.html' with name='check' %}</span>
     <div>
       <p>Approved</p>
       <strong>{{ counts.approved_requests }}</strong>
@@ -33,7 +33,7 @@
     </div>
   </article>
   <article class="doc-summary-item">
-    <span class="stat-icon warm-icon">{% include 'accounts/ui_icon.html' with name='alert' %}</span>
+    <span class="stat-icon danger-icon">{% include 'accounts/ui_icon.html' with name='alert' %}</span>
     <div>
       <p>Rejected</p>
       <strong>{{ counts.rejected_requests }}</strong>
@@ -69,7 +69,7 @@
       {% endfor %}
     </select>
     <label class="sr-only" for="queue-search">Search resident or request</label>
-    <input id="queue-search" type="search" name="q" value="{{ search_query }}" placeholder="Search resident, purpose, or REQ ID">
+    <input id="queue-search" type="search" name="q" value="{{ search_query }}" placeholder="Search resident, purpose, or REQ ID…">
     <button class="button button-secondary button-sm" type="submit">Apply</button>
     {% if selected_status or selected_type or search_query %}
       <a class="button button-secondary button-sm" href="{% url 'documents:manage_list' %}">Reset</a>
@@ -95,10 +95,10 @@
       <tbody>
         {% for item in requests %}
           <tr>
-            <td class="doc-ref" data-label="Reference">{{ item.reference_code }}</td>
+            <td class="doc-ref" data-label="Reference" translate="no">{{ item.reference_code }}</td>
             <td class="doc-title-cell" data-label="Resident">
               <strong>{{ item.user.get_full_name }}</strong>
-              <span>{{ item.user.email }}</span>
+              <span title="{{ item.user.email }}">{{ item.user.email }}</span>
             </td>
             <td class="doc-title-cell">
               <strong>{{ item.document_type }}</strong>

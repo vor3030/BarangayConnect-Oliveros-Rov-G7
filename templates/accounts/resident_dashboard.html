@@ -1,44 +1,56 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Resident dashboard | Barangay Connect{% endblock %}
+{% block breadcrumb %}Resident dashboard{% endblock %}
 {% block content %}
-<section class="hero" x-data="motionScene">
-  <canvas class="barangay-atmosphere-canvas" data-barangay-atmosphere aria-hidden="true"></canvas>
-  <div class="hero-copy">
-    <span class="hero-status-pill"><span class="hero-status-dot" aria-hidden="true"></span>Resident portal</span>
-    <h1>Good to see you, <strong>{{ user.get_full_name }}.</strong></h1>
-    <p>Request barangay clearances online, follow approvals in real time, and keep your household details up to date.</p>
-    <div class="hero-actions">
-      <a class="button button-champagne" href="{% url 'documents:create' %}">Request a document</a>
-      <a class="button button-ghost" href="{% url 'profile' %}">Your resident profile</a>
+<header class="portal-header">
+  <div class="portal-header-copy">
+    <h1>Welcome, {{ user.get_full_name }}</h1>
+    <p>Submit barangay document requests online, track staff approval updates, and keep your household contact details current.</p>
+  </div>
+  <div class="portal-header-actions">
+    <a class="button" href="{% url 'documents:create' %}">{% include 'accounts/ui_icon.html' with name='plus' %}Request a document</a>
+    <a class="button button-secondary" href="{% url 'profile' %}">My profile</a>
+  </div>
+</header>
+
+<section class="doc-summary-strip" aria-label="Your document request summary">
+  <article class="doc-summary-item">
+    <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='document' %}</span>
+    <div>
+      <p>Total requests</p>
+      <strong>{{ request_counts.total_requests }}</strong>
     </div>
-  </div>
-  <div class="hero-scene-wrap">
-    {% include 'accounts/neighborhood.html' %}
-  </div>
-</section>
-
-<section class="account-stats" aria-label="Your account overview">
-  <article><span class="stat-icon">{% include 'accounts/ui_icon.html' with name='document' %}</span><div><p>Document requests</p><strong><span data-count-up="{{ request_counts.total_requests }}">{{ request_counts.total_requests }}</span> <small>({{ request_counts.pending_requests }} pending)</small></strong></div></article>
-  <article><span class="stat-icon">{% include 'accounts/ui_icon.html' with name='user' %}</span><div><p>Profile details</p><strong><span data-count-up="{{ profile_completed_fields }}">{{ profile_completed_fields }}</span> <small>of 4 complete</small></strong></div></article>
-  <article><span class="stat-icon warm-icon">{% include 'accounts/ui_icon.html' with name='phone' %}</span><div><p>Contact number</p><strong class="stat-label">{% if user.contact_number %}Added to your profile{% else %}Ready to add{% endif %}</strong></div></article>
-</section>
-
-<section aria-labelledby="quick-actions-title">
-  <h2 id="quick-actions-title" class="sr-only">Quick actions</h2>
-  <div class="quick-links">
-    <a class="quick-link" data-spring-card href="{% url 'documents:create' %}"><span class="quick-icon">{% include 'accounts/ui_icon.html' with name='document' %}</span><div><h3>Request a barangay document</h3><p>Submit a clearance, indigency, or residency request online.</p></div><span class="link-mark" aria-hidden="true">+</span></a>
-    <a class="quick-link" data-spring-card href="{% url 'documents:list' %}"><span class="quick-icon clay">{% include 'accounts/ui_icon.html' with name='clock' %}</span><div><h3>Track my requests</h3><p>Check live statuses, edit pending details, or view history.</p></div><span class="link-mark" aria-hidden="true">+</span></a>
-    <a class="quick-link" data-spring-card href="{% url 'edit_profile' %}"><span class="quick-icon sand">{% include 'accounts/ui_icon.html' with name='edit' %}</span><div><h3>Keep my details current</h3><p>Update your email, contact number, or profile photo.</p></div><span class="link-mark" aria-hidden="true">+</span></a>
-  </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon warm-icon">{% include 'accounts/ui_icon.html' with name='clock' %}</span>
+    <div>
+      <p>Pending review</p>
+      <strong>{{ request_counts.pending_requests }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon success-icon">{% include 'accounts/ui_icon.html' with name='check' %}</span>
+    <div>
+      <p>Approved</p>
+      <strong>{{ request_counts.approved_requests }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='shield' %}</span>
+    <div>
+      <p>Completed</p>
+      <strong>{{ request_counts.completed_requests }}</strong>
+    </div>
+  </article>
 </section>
 
 <nav class="quick-doc-strip" aria-label="Quick certificate shortcuts">
   <span class="quick-doc-label">Quick request:</span>
-  <a class="quick-doc-chip" data-spring-pill href="{% url 'documents:create' %}?document_type=Barangay+Clearance">Barangay Clearance</a>
-  <a class="quick-doc-chip" data-spring-pill href="{% url 'documents:create' %}?document_type=Certificate+of+Indigency">Indigency</a>
-  <a class="quick-doc-chip" data-spring-pill href="{% url 'documents:create' %}?document_type=Certificate+of+Residency">Residency</a>
-  <a class="quick-doc-chip" data-spring-pill href="{% url 'documents:create' %}?document_type=Barangay+Business+Clearance">Business Clearance</a>
-  <a class="quick-doc-chip" data-spring-pill href="{% url 'documents:create' %}?document_type=First-Time+Jobseeker+Certificate">First-Time Jobseeker</a>
+  <a class="quick-doc-chip" href="{% url 'documents:create' %}?document_type=Barangay+Clearance">Barangay Clearance</a>
+  <a class="quick-doc-chip" href="{% url 'documents:create' %}?document_type=Certificate+of+Indigency">Indigency</a>
+  <a class="quick-doc-chip" href="{% url 'documents:create' %}?document_type=Certificate+of+Residency">Residency</a>
+  <a class="quick-doc-chip" href="{% url 'documents:create' %}?document_type=Barangay+Business+Clearance">Business Clearance</a>
+  <a class="quick-doc-chip" href="{% url 'documents:create' %}?document_type=First-Time+Jobseeker+Certificate">First-Time Jobseeker</a>
 </nav>
 
 <section class="card doc-dashboard-card" x-data="dashboardFilter">
@@ -62,7 +74,7 @@
         <button type="button" class="doc-filter-pill" x-bind:aria-pressed="status === 'rejected'" x-on:click="status = 'rejected'" aria-pressed="false">Rejected</button>
       </div>
       <label class="sr-only" for="resident-quick-search">Filter recent requests</label>
-      <input id="resident-quick-search" type="search" x-model="query" placeholder="Filter by document, purpose, or REQ ID">
+      <input id="resident-quick-search" type="search" x-model="query" placeholder="Filter by document, purpose, or REQ ID…">
     </div>
     <ul class="doc-mini-list">
       {% for item in recent_requests %}
@@ -75,7 +87,7 @@
         >
           <div class="doc-mini-info">
             <a href="{% url 'documents:detail' item.pk %}">{{ item.document_type }}</a>
-            <span class="doc-mini-meta">{{ item.reference_code }} — {{ item.purpose|truncatechars:70 }} ({{ item.created_at|date:"M j, Y" }})</span>
+            <span class="doc-mini-meta"><span translate="no">{{ item.reference_code }}</span> — {{ item.purpose|truncatechars:70 }} ({{ item.created_at|date:"M j, Y" }})</span>
           </div>
           <div class="doc-mini-right">
             <span class="status-badge status-{{ item.status_slug }}">{{ item.status }}</span>
@@ -97,7 +109,7 @@
   <section class="card">
     <div class="profile-snapshot">
       {% if user.profile_photo %}
-        <img class="snapshot-initial" src="{% url 'profile_photo' %}" alt="" width="52" height="52">
+        <img class="snapshot-initial" src="{% url 'profile_photo' %}" alt="" width="50" height="50" decoding="async">
       {% else %}
         <span class="snapshot-initial" aria-hidden="true">{{ user.full_name|default:user.username|first|upper }}</span>
       {% endif %}
@@ -106,10 +118,10 @@
         <p>{{ user.email }}</p>
       </div>
     </div>
-    <div class="detail-row"><span>Community role</span><strong>{{ user.role_label }}</strong></div>
+    <div class="detail-row"><span>Account role</span><strong>{{ user.role_label }}</strong></div>
     <div class="detail-row"><span>Contact number</span><strong>{{ user.contact_number|default:"Not provided" }}</strong></div>
     <div class="card-actions">
-      <a class="button button-secondary button-sm" href="{% url 'edit_profile' %}">Update your details</a>
+      <a class="button button-secondary button-sm" href="{% url 'edit_profile' %}">Update details</a>
       <a class="button button-secondary button-sm" href="{% url 'profile' %}">View profile</a>
     </div>
   </section>
@@ -119,9 +131,9 @@
       <h2>Profile readiness</h2>
       <span class="completion-label">{{ profile_completion }}%</span>
     </div>
-    <p>Keeping your contact number and email current helps barangay staff verify requests faster. {{ profile_completed_fields }} of 4 fields complete.</p>
+    <p>Keeping your contact number and email current helps barangay staff verify requests faster. {{ profile_completed_fields }} of 4 details complete.</p>
     <progress class="profile-progress" value="{{ profile_completion }}" max="100" aria-label="Profile details complete">{{ profile_completion }}%</progress>
-    <p>{% if user.contact_number %}Your name, username, email, and contact number are all on file.{% else %}Add a contact number so staff can confirm pickup schedules if needed.{% endif %}</p>
+    <p>{% if user.contact_number %}Your name, username, email, and contact number are all on file.{% else %}Add a contact number so barangay staff can confirm pickup schedules if needed.{% endif %}</p>
     <div class="card-actions">
       <a class="button button-sm" href="{% url 'edit_profile' %}">Review contact details</a>
     </div>

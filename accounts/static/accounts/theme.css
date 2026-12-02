@@ -1,71 +1,70 @@
 :root {
   color-scheme: light;
-  /* Twilight atmospheric palette (inspired by nocturnal evergreen, misty fjord, and warm lantern light) */
-  --bc-night: #0d1518;
-  --bc-sidebar: #101b1f;
-  --bc-fjord: #182930;
-  --bc-pine: #173832;
-  --bc-mist: #4d6f7d;
-  --bc-glass-dark: rgba(11, 20, 24, 0.78);
-  --bc-glass-dark-strong: rgba(11, 20, 24, 0.88);
-  --bc-glass-field: rgba(255, 255, 255, 0.08);
-  --bc-glass-border: rgba(235, 244, 246, 0.16);
-  --bc-glass-rim: rgba(235, 244, 246, 0.28);
-  --bc-on-dark: #f5f8f8;
-  --bc-on-dark-muted: #bdd0d6;
 
-  /* Warm lantern & champagne sand accents */
-  --bc-champagne: #e7d4b5;
-  --bc-champagne-hover: #f2e4cb;
-  --bc-champagne-ink: #111c20;
-  --bc-amber: #e59a3c;
-  --bc-amber-soft: rgba(229, 154, 60, 0.16);
-  --bc-amber-ink: #7d4908;
+  /* CIT University institutional palette: Maroon & Gold on bright daylight civic surfaces */
+  --bc-maroon: #800000;
+  --bc-maroon-deep: #5e0000;
+  --bc-maroon-dark: #470000;
+  --bc-maroon-soft: #f9eded;
+  --bc-maroon-border: #dfb8b8;
 
-  /* Crisp daylight operational surfaces */
-  --bc-ink: #111e22;
-  --bc-muted: #4b5f66;
-  --bc-accent: #173b35;
-  --bc-accent-hover: #0f2a26;
-  --bc-accent-ink: #ffffff;
-  --bc-background: #f2f5f4;
+  --bc-gold: #f4b400;
+  --bc-gold-hover: #dfa400;
+  --bc-gold-soft: #fef7dc;
+  --bc-gold-border: #e5c465;
+  --bc-gold-ink: #6e4a00;
+
+  /* Daylight operational surfaces & high-contrast ink */
+  --bc-background: #f7f5f2;
   --bc-surface: #ffffff;
-  --bc-inset: #e6eeec;
-  --bc-border: #d5e0de;
-  --bc-control-border: #8da1a6;
-  --bc-field-border: #687e84;
-  --bc-error: #a3262a;
-  --bc-error-bg: #fdf1f1;
-  --bc-error-border: #e1b5b7;
-  --bc-success-bg: #e7f3ee;
-  --bc-success-border: #b3d5c7;
-  --bc-chart-secondary: #d4a66a;
+  --bc-inset: #f0ece8;
+  --bc-border: #ddd5ce;
+  --bc-control-border: #9f8f8a;
+  --bc-field-border: #7d6e6a;
+  --bc-ink: #1f1616;
+  --bc-muted: #5e5050;
 
-  /* Legacy alias variables preserved for script/theme compatibility */
-  --bc-sand: var(--bc-champagne);
-  --bc-sand-light: #edf2f1;
-  --bc-forest: var(--bc-fjord);
-  --bc-forest-deep: var(--bc-night);
-  --bc-on-forest: var(--bc-on-dark);
-  --bc-on-forest-muted: var(--bc-on-dark-muted);
-  --bc-terracotta: var(--bc-amber-ink);
-  --bc-terracotta-light: #fbf1e2;
+  /* Primary interactive tokens */
+  --bc-accent: var(--bc-maroon);
+  --bc-accent-hover: var(--bc-maroon-deep);
+  --bc-accent-ink: #ffffff;
+  --bc-sidebar: #690000;
+  --bc-sidebar-hover: #800000;
+  --bc-on-dark: #ffffff;
+  --bc-on-dark-muted: #f3dada;
+
+  /* Semantic feedback tokens (WCAG AA/AAA verified) */
+  --bc-error: #9e1c1c;
+  --bc-error-bg: #fdf1f1;
+  --bc-error-border: #e3b2b2;
+  --bc-success: #135334;
+  --bc-success-bg: #e8f5ee;
+  --bc-success-border: #a6d5bc;
+  --bc-warning-bg: var(--bc-gold-soft);
+  --bc-warning-border: var(--bc-gold-border);
+  --bc-warning-ink: var(--bc-gold-ink);
+  --bc-chart-secondary: var(--bc-gold);
+
+  /* Compatibility aliases for Chart.js / admin.css */
+  --bc-night: var(--bc-maroon-dark);
+  --bc-pine: var(--bc-maroon);
+  --bc-champagne: var(--bc-gold);
+  --bc-champagne-hover: var(--bc-gold-hover);
+  --bc-champagne-ink: var(--bc-ink);
+  --bc-amber: var(--bc-gold);
+  --bc-amber-ink: var(--bc-gold-ink);
 
   /* Geometry & typography */
-  --bc-control-radius: 0.75rem;
+  --bc-control-radius: 0.5rem;
   --bc-pill-radius: 999px;
-  --bc-card-radius: 1.35rem;
-  --bc-frame-radius: 1.75rem;
+  --bc-card-radius: 0.75rem;
   --bc-font: "Manrope Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --bc-display: "Manrope Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --bc-editorial: "Manrope Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
 
-  /* Fixed z-index scale */
+  /* Z-index scale */
   --z-base: 1;
   --z-sticky: 20;
   --z-sidebar: 30;
   --z-nav-mobile: 40;
-  --z-popover: 50;
-  --z-progress: 60;
   --z-skip: 100;
 }

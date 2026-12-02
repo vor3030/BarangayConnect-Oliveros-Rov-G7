@@ -38,7 +38,7 @@
   <div class="doc-stack">
     <section class="card">
       <h2>Resident &amp; request details</h2>
-      <div class="detail-row"><span>Reference code</span><strong class="doc-ref">{{ doc_request.reference_code }}</strong></div>
+      <div class="detail-row"><span>Reference code</span><strong class="doc-ref" translate="no">{{ doc_request.reference_code }}</strong></div>
       <div class="detail-row"><span>Resident name</span><strong>{{ doc_request.user.get_full_name }}</strong></div>
       <div class="detail-row"><span>Email address</span><strong>{{ doc_request.user.email }}</strong></div>
       <div class="detail-row"><span>Contact number</span><strong>{{ doc_request.user.contact_number|default:"Not provided" }}</strong></div>
@@ -93,18 +93,18 @@
         <span class="doc-presets-label">Quick remark templates</span>
         <div class="doc-preset-list">
           {% if doc_request.status == 'Pending' %}
-            <button type="button" class="doc-preset-chip" x-on:click="applyPreset('Approved', 'Verified residency record. Ready for pickup at Window 2, Mon-Fri 8:00 AM - 5:00 PM (bring a valid ID).')">Approve for Window 2 pickup</button>
+            <button type="button" class="doc-preset-chip" x-on:click="applyPreset('Approved', 'Verified residency record. Ready for pickup at Window 2, Mon–Fri 8:00 AM–5:00 PM (bring a valid ID).')">Approve for Window 2 pickup</button>
             <button type="button" class="doc-preset-chip" x-on:click="applyPreset('Rejected', 'Please update your purpose details or confirm your barangay residency record before resubmitting.')">Return for clarification</button>
           {% elif doc_request.status == 'Approved' %}
             <button type="button" class="doc-preset-chip" x-on:click="applyPreset('Completed', 'Certificate claimed and signed by requester at the barangay hall.')">Mark claimed &amp; released</button>
           {% endif %}
         </div>
       </div>
-      <form method="post" novalidate>
+      <form method="post" novalidate data-warn-unsaved>
         {% csrf_token %}
         {% include 'accounts/form_fields.html' %}
         <div class="actions">
-          <button class="button" type="submit">Update status</button>
+          <button class="button" type="submit" data-pending-label="Updating status…">Update status</button>
           <a class="button button-secondary" href="{% url 'documents:manage_list' %}">Cancel</a>
         </div>
       </form>
