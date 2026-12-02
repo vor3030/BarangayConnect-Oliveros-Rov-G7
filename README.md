@@ -4,8 +4,9 @@ Barangay Connect is a Django web platform for a pilot barangay that moves essent
 
 - **Project Development 1 (Standard Features):** Resident registration, case-insensitive email or username sign-in, sign-out, role-specific dashboards (Resident and Admin/Staff), and user profile viewing, editing, and profile photo upload.
 - **Project Development 2 (Core Feature – Vertical Slice):** **Online Document & Service Requests** with real-time status tracking, activity history logs, resident CRUD, and Admin/Staff review queue management backed by PostgreSQL/Supabase.
+- **Project Development 3 (Hardening of Core Features):** Server-side validation and business-rule hardening, custom `403`/`404`/`500` error pages, CSRF/XSS/security-header hardening, database `CheckConstraint`s & `select_related` optimization, fast local test database defaults (`ISS-03`), and an expanded 43-test Django automated test suite.
 
-See the [Project Development 2 Completion Report](docs/BarangayConnect-Oliveros-Rov-G7-PD2.pdf) for full architecture notes, branch/PR history, screenshots, and evaluator test accounts.
+See the [Project Development 3 Hardening Report](docs/BarangayConnect-Oliveros-Rov-G7-PD3.pdf) and [Project Development 2 Completion Report](docs/BarangayConnect-Oliveros-Rov-G7-PD2.pdf) for full architecture notes, hardening evidence, test results, branch/PR history, and evaluator test accounts.
 
 ## Core Feature: Online Document & Service Requests
 
@@ -78,14 +79,25 @@ The frontend uses Django templates and plain JavaScript (no React), styled with 
 
 ## Verification & Tests
 
-Run Django system checks and the full unit/integration test suite (covers `accounts` and `documents` CRUD, validation, business rules, and role-based access control):
+Run Django system checks and the full automated test suite (43 tests covering `accounts` standard features and `documents` core feature CRUD, server-side validation, business rules, role/ownership access control, CSRF/XSS protection, custom `403`/`404`/`500` error pages, database constraints, atomic rollbacks, and query optimization):
 
 ```powershell
 .\venv\Scripts\python.exe manage.py check
-.\venv\Scripts\python.exe manage.py test accounts documents
+.\venv\Scripts\python.exe manage.py test
 ```
 
-Django creates a separate PostgreSQL test database (`test_<POSTGRES_DB>`).
+Or with your virtual environment activated:
+
+```bash
+python manage.py test
+```
+
+By default, `manage.py test` runs against a fast local in-memory SQLite test database (completing in ~5 seconds instead of waiting on remote Supabase latency). To run the test suite directly against PostgreSQL, set `DJANGO_TEST_USE_POSTGRES=True` (or `DJANGO_TEST_DATABASE_URL`) in `.env` or your shell environment:
+
+```powershell
+$env:DJANGO_TEST_USE_POSTGRES = "True"
+.\venv\Scripts\python.exe manage.py test
+```
 
 For end-to-end Playwright browser tests (build the frontend assets first):
 

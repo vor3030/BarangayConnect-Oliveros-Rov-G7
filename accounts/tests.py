@@ -288,3 +288,67 @@ class AccountTests(TestCase):
         self.client.force_login(other)
         self.assertEqual(self.client.get(photo_url, {"user": resident.pk}).status_code, 404)
         self.assertContains(self.client.get(profile_url), "Default avatar")
+
+    def test_profile_photo_clear_removes_photo_without_crashing(self):
+        resident = self.make_user("maria")
+        self.client.force_login(resident)
+        upload = BytesIO()
+        Image.new("RGB", (200, 200), "green").save(upload, format="PNG")
+        photo = SimpleUploadedFile("avatar.png", upload.getvalue(), "image/png")
+        details = {"full_name": resident.full_name, "email": resident.email}
+
+        self.assertRedirects(
+            self.client.post(reverse("edit_profile"), details | {"photo": photo}),
+            reverse("profile"),
+        )
+        self.assertEqual(self.client.get(reverse("profile_photo")).status_code, 200)
+
+        clear_response = self.client.post(
+            reverse("edit_profile"),
+            details | {"photo-clear": "on"},
+            follow=True,
+        )
+        self.assertRedirects(clear_response, reverse("profile"))
+        self.assertContains(clear_response, "Default avatar")
+        self.assertEqual(self.client.get(reverse("profile_photo")).status_code, 404)
+
+    def test_registration_and_profile_validate_full_name_and_contact_number(self):
+        bad_reg = self.client.post(
+            reverse("register"),
+            self.register_data(full_name="...", contact_number="not-a-phone"),
+        )
+        self.assertEqual(bad_reg.status_code, 200)
+        self.assertIn("full_name", bad_reg.context["form"].errors)
+        self.assertIn("contact_number", bad_reg.context["form"].errors)
+        self.assertEqual(User.objects.count(), 0)
+
+        resident = self.make_user("maria")
+        self.client.force_login(resident)
+        bad_profile = self.client.post(
+            reverse("edit_profile"),
+            {"full_name": "   ", "email": resident.email, "contact_number": "123"},
+        )
+        self.assertEqual(bad_profile.status_code, 200)
+        self.assertIn("full_name", bad_profile.context["form"].errors)
+        self.assertIn("contact_number", bad_profile.context["form"].errors)
+
+        ok_profile = self.client.post(
+            reverse("edit_profile"),
+            {
+                "full_name": "Maria Clara Santos",
+                "email": resident.email,
+                "contact_number": "+63 917-123-4567",
+            },
+        )
+        self.assertRedirects(ok_profile, reverse("profile"))
+
+    def test_security_headers_and_custom_403_template(self):
+        resident = self.make_user("maria")
+        self.client.force_login(resident)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "Error 403", status_code=403)
+        self.assertContains(response, "Access denied", status_code=403)
+        self.assertEqual(response.headers.get("X-Frame-Options"), "DENY")
+        self.assertEqual(response.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(response.headers.get("Referrer-Policy"), "same-origin")
