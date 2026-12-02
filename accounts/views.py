@@ -50,9 +50,14 @@ def save_account_form(form):
                 )
     except IntegrityError as error:
         constraint = getattr(getattr(error.__cause__, "diag", None), "constraint_name", None)
-        if constraint in {"accounts_email_ci_unique", "accounts_user_email_key"}:
+        error_text = str(error).lower()
+        if constraint in {"accounts_email_ci_unique", "accounts_user_email_key"} or (
+            "accounts_user.email" in error_text or "accounts_email_ci_unique" in error_text
+        ):
             form.add_error("email", "An account already uses this email address.")
-        elif constraint in {"accounts_username_ci_unique", "accounts_user_username_key"}:
+        elif constraint in {"accounts_username_ci_unique", "accounts_user_username_key"} or (
+            "accounts_user.username" in error_text or "accounts_username_ci_unique" in error_text
+        ):
             form.add_error("username", "This username is already taken.")
         else:
             raise
@@ -148,7 +153,9 @@ def edit_profile(request):
         with transaction.atomic():
             if save_account_form(form):
                 photo = form.cleaned_data["photo"]
-                if photo is not None:
+                if photo is False:
+                    ProfilePhoto.objects.filter(user=request.user).delete()
+                elif photo is not None:
                     ProfilePhoto.objects.update_or_create(
                         user=request.user, defaults={"image": photo}
                     )
