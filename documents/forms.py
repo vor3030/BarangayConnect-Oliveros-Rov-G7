@@ -23,8 +23,9 @@ class DocumentRequestForm(forms.ModelForm):
             "document_type": forms.Select(),
             "purpose": forms.TextInput(
                 attrs={
-                    "placeholder": "e.g., Local employment application",
+                    "placeholder": "e.g., Local employment application…",
                     "maxlength": "255",
+                    "autocomplete": "off",
                 }
             ),
             "copies": forms.NumberInput(
@@ -32,13 +33,15 @@ class DocumentRequestForm(forms.ModelForm):
                     "min": "1",
                     "max": "5",
                     "inputmode": "numeric",
+                    "autocomplete": "off",
                 }
             ),
             "notes": forms.Textarea(
                 attrs={
                     "rows": 4,
-                    "placeholder": "Optional address or pickup notes for barangay staff",
+                    "placeholder": "e.g., Purok 2, morning pickup preferred…",
                     "maxlength": "1000",
+                    "autocomplete": "off",
                 }
             ),
         }
@@ -116,8 +119,9 @@ class DocumentRequestReviewForm(forms.ModelForm):
             "staff_remarks": forms.Textarea(
                 attrs={
                     "rows": 4,
-                    "placeholder": "e.g., Ready for pickup at Window 2, Mon-Fri 8:00 AM - 5:00 PM (bring a valid ID).",
+                    "placeholder": "e.g., Ready for pickup at Window 2, Mon–Fri 8:00 AM–5:00 PM…",
                     "maxlength": "1000",
+                    "autocomplete": "off",
                 }
             ),
         }

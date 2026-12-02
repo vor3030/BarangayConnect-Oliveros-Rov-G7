@@ -12,7 +12,7 @@
   <p class="muted">Removing this rejected request permanently deletes the record and its status log from the database. Approved and completed records remain protected.</p>
 
   <div class="doc-confirm-summary">
-    <div class="detail-row"><span>Reference code</span><strong class="doc-ref">{{ doc_request.reference_code }}</strong></div>
+    <div class="detail-row"><span>Reference code</span><strong class="doc-ref" translate="no">{{ doc_request.reference_code }}</strong></div>
     <div class="detail-row"><span>Resident</span><strong>{{ doc_request.user.get_full_name }} ({{ doc_request.user.email }})</strong></div>
     <div class="detail-row"><span>Document type</span><strong>{{ doc_request.document_type }}</strong></div>
     <div class="detail-row"><span>Status</span><strong>{{ doc_request.status }}</strong></div>
