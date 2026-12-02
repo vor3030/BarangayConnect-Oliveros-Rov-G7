@@ -14,12 +14,6 @@ class AccountsBrowserTests(StaticLiveServerTestCase):
         directory = os.getenv("UI_SCREENSHOT_DIR")
         if directory:
             Path(directory).mkdir(parents=True, exist_ok=True)
-            animated = page.evaluate("document.documentElement.dataset.motionReady === 'true' && !matchMedia('(prefers-reduced-motion: reduce)').matches")
-            for element in page.locator("[data-reveal]").all():
-                element.scroll_into_view_if_needed()
-                if animated:
-                    expect(element).to_have_attribute("data-revealed", "true")
-                expect(element).to_have_css("opacity", "1")
             page.evaluate("window.scrollTo(0, 0)")
             page.screenshot(path=str(Path(directory) / f"{name}.png"), full_page=True)
 
@@ -46,39 +40,20 @@ class AccountsBrowserTests(StaticLiveServerTestCase):
                 self.playwright.stop()
         super().tearDown()
 
-    def test_desktop_scene_and_animated_icon(self):
+    def test_login_page_desktop_and_accessibility(self):
         page = self.open_page(viewport={"width": 1440, "height": 900})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(self.live_server_url + "/login/")
-        scene = page.locator(".auth-intro")
-        pause = page.get_by_role("button", name="Pause motion")
-        expect(pause).to_be_visible()
-        expect(scene).to_have_attribute("data-scene-motion", "running")
-        expect(scene.locator("canvas")).to_be_visible()
-        expect(page.locator("html")).to_have_attribute("data-motion-ready", "true")
-        page.get_by_role("button", name="Aerial", exact=True).click()
-        expect(scene).to_have_attribute("data-scene-view", "aerial")
-        expect(page.get_by_role("button", name="Aerial", exact=True)).to_have_attribute("aria-pressed", "true")
-        page.get_by_role("button", name="Explore", exact=True).click()
-        expect(scene).to_have_attribute("data-scene-view", "neighborhood")
-        icon = page.get_by_role("link", name="Register").locator("[data-icon-ready] svg")
-        expect(icon).to_be_visible()
-        scene.hover(position={"x": 90, "y": 150})
-        pause.focus()
-        page.keyboard.press("Enter")
-        expect(scene).to_have_attribute("data-scene-motion", "paused")
-        traveler = scene.locator(".connection-traveler")
-        paused_position = traveler.get_attribute("transform")
-        page.wait_for_timeout(150)
-        self.assertEqual(traveler.get_attribute("transform"), paused_position)
-        page.get_by_role("button", name="Resume motion").click()
-        expect(scene).to_have_attribute("data-scene-motion", "running")
-        expect(page.get_by_role("button", name="Sign in")).to_be_enabled()
+        expect(page.locator("html")).to_have_attribute("data-interactions-ready", "true")
+        expect(page.get_by_role("heading", name="Sign in to your account")).to_be_visible()
+        expect(page.get_by_role("heading", name="Barangay services, ready when you need them.")).to_be_visible()
+        expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_enabled()
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
         self.capture(page, "login-desktop")
         self.assertEqual(errors, [])
 
-    def test_narrow_layout_and_reduced_motion_fallback(self):
+    def test_narrow_layout_and_no_javascript_register(self):
         for width, motion, javascript in (
             (390, "no-preference", True),
             (768, "reduce", True),
@@ -91,30 +66,14 @@ class AccountsBrowserTests(StaticLiveServerTestCase):
                     java_script_enabled=javascript,
                 )
                 page.goto(self.live_server_url + "/register/")
-                expect(page.get_by_role("heading", name="Your neighborhood. Closer together.")).to_be_visible()
-                expect(page.get_by_role("button", name="Pause motion")).not_to_be_visible()
-                expect(page.locator(".neighborhood-canvas")).not_to_be_visible()
+                expect(page.get_by_role("heading", name="Create a resident account")).to_be_visible()
                 expect(page.get_by_role("button", name="Create account")).to_be_enabled()
                 self.assertFalse(
                     page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
                 )
                 self.capture(page, f"register-{width}-{motion}-{javascript}")
 
-    def test_webgl_unavailable_keeps_login_usable(self):
-        page = self.open_page(viewport={"width": 1280, "height": 900})
-        page.add_init_script("""
-            const original = HTMLCanvasElement.prototype.getContext;
-            HTMLCanvasElement.prototype.getContext = function(type, ...args) {
-                return type.startsWith('webgl') ? null : original.call(this, type, ...args);
-            };
-        """)
-        page.goto(self.live_server_url + "/login/")
-        expect(page.locator("html")).to_have_attribute("data-motion-ready", "true")
-        expect(page.locator(".neighborhood-canvas")).not_to_be_visible()
-        expect(page.get_by_role("button", name="Pause motion")).not_to_be_visible()
-        expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_enabled()
-
-    def test_showcase_previews_keyboard_device_and_pause_controls(self):
+    def test_landing_page_desktop_mobile_and_quick_request(self):
         page = self.open_page(viewport={"width": 1440, "height": 900})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -122,35 +81,11 @@ class AccountsBrowserTests(StaticLiveServerTestCase):
         showcase = page.locator("[data-showcase]")
         expect(showcase).to_have_attribute("data-showcase-ready", "true")
         expect(showcase).to_have_attribute("data-showcase-settled", "true")
-        expect(page.get_by_role("heading", name="Your barangay, quietly connected.")).to_be_visible()
+        expect(page.get_by_role("heading", name="Your barangay, services made simple.")).to_be_visible()
+        expect(page.get_by_role("heading", name="Start a document request")).to_be_visible()
+        expect(page.get_by_role("heading", name="Available barangay certificates")).to_be_visible()
         self.assertEqual(page.get_by_text("Interface showcase").count(), 0)
         self.capture(page, "landing-desktop")
-
-        # Interactive smoked-glass service card cycles documents cleanly
-        page.get_by_role("button", name="Preview next barangay document").click()
-        expect(page.locator(".smoked-service-card h2")).to_have_text("Certificate of Indigency")
-
-        # Floating Help Desk popover opens and closes on Escape
-        page.get_by_role("button", name="Barangay help desk").click()
-        expect(page.locator("#landing-help-popover")).to_be_visible()
-        page.keyboard.press("Escape")
-        expect(page.locator("#landing-help-popover")).not_to_be_visible()
-
-        # Workflow tabs support ArrowRight, End, and click
-        req_tab = page.get_by_role("tab", name="Online filing", exact=True)
-        req_tab.scroll_into_view_if_needed()
-        expect(page.locator("#preview-request")).to_be_visible()
-        req_tab.focus()
-        page.keyboard.press("ArrowRight")
-        track_tab = page.get_by_role("tab", name="Real-time tracking", exact=True)
-        expect(track_tab).to_be_focused()
-        expect(track_tab).to_have_attribute("aria-selected", "true")
-        page.keyboard.press("End")
-        expect(page.get_by_role("tab", name="Staff queue", exact=True)).to_have_attribute("aria-selected", "true")
-        expect(page.locator("#preview-staff")).to_be_visible()
-        expect(page.locator("#preview-request")).not_to_be_visible()
-        req_tab.click()
-        expect(page.locator("#preview-request")).to_be_visible()
 
         for width, height in ((375, 812), (768, 1024), (1024, 768)):
             page.set_viewport_size({"width": width, "height": height})
@@ -158,22 +93,17 @@ class AccountsBrowserTests(StaticLiveServerTestCase):
         self.capture(page, "landing-tablet")
         self.assertEqual(errors, [])
 
-    def test_showcase_reduced_motion_and_no_javascript(self):
+    def test_landing_page_reduced_motion_and_no_javascript(self):
         for javascript, motion in ((True, "reduce"), (False, "no-preference")):
             with self.subTest(javascript=javascript, motion=motion):
                 page = self.open_page(
                     viewport={"width": 375, "height": 812},
-                    java_script_enabled=javascript, reduced_motion=motion,
+                    java_script_enabled=javascript,
+                    reduced_motion=motion,
                 )
                 page.goto(self.live_server_url + "/portfolio-showcase/")
-                expect(page.get_by_role("heading", name="Your barangay, quietly connected.")).to_be_visible()
-                if javascript:
-                    page.get_by_role("tab", name="Staff queue", exact=True).click()
-                    expect(page.locator("#preview-staff")).to_be_visible()
-                else:
-                    expect(page.locator("[data-showcase-controls]")).not_to_be_visible()
-                    for name in ("request", "tracking", "staff"):
-                        expect(page.locator(f"#preview-{name}")).to_be_visible()
+                expect(page.get_by_role("heading", name="Your barangay, services made simple.")).to_be_visible()
+                expect(page.get_by_role("button", name="Continue to request")).to_be_enabled()
                 self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
                 self.capture(page, f"landing-mobile-{javascript}")
 
@@ -190,24 +120,21 @@ class AccountsBrowserTests(StaticLiveServerTestCase):
         page.get_by_label("Password").fill("Browser-test-password!")
         page.get_by_role("button", name="Sign in", exact=True).click()
         expect(page).to_have_url(self.live_server_url + "/dashboard/resident/")
-        expect(page.get_by_role("heading", name="Good to see you, Maria Santos.")).to_be_visible()
+        expect(page.get_by_role("heading", name="Welcome, Maria Santos")).to_be_visible()
         page.get_by_text("09123456789", exact=True).scroll_into_view_if_needed()
         expect(page.get_by_text("09123456789", exact=True)).to_be_visible()
-        expect(page.get_by_role("button", name="Aerial", exact=True)).to_be_visible()
         self.capture(page, "resident-desktop")
-        page.set_viewport_size({"width": 390, "height": 844})
-        expect(page.get_by_role("button", name="Pause motion")).not_to_be_visible()
-        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
-        self.capture(page, "resident-mobile")
-        for width, height in ((375, 812), (768, 1024), (1024, 768), (844, 390)):
+        for width, height in ((390, 844), (375, 812), (768, 1024), (1024, 768), (844, 390)):
             page.set_viewport_size({"width": width, "height": height})
             self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
             expect(page.get_by_role("navigation", name="Main navigation")).to_be_visible()
+        page.set_viewport_size({"width": 390, "height": 844})
+        self.capture(page, "resident-mobile")
         question = page.locator("summary").filter(has_text="Can I sign in with my username?")
         question.focus()
         page.keyboard.press("Enter")
         expect(page.get_by_text("Yes. Use your email address or username", exact=False)).to_be_visible()
-        page.get_by_role("link", name="Update your details").click()
+        page.get_by_role("link", name="Update details").click()
         expect(page.get_by_role("heading", name="Edit profile")).to_be_visible()
         page.get_by_role("link", name="Cancel", exact=True).click()
         expect(page.get_by_role("heading", name="Your profile")).to_be_visible()

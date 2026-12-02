@@ -4,23 +4,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="{% if is_showcase %}#0d1518{% else %}#f2f5f4{% endif %}">
+  <meta name="theme-color" content="#800000">
   <meta name="description" content="{% block meta_description %}Barangay Connect lets residents request official clearances and certificates online, track approvals in real time, and manage household details.{% endblock %}">
   {% if user.is_authenticated and not is_showcase %}<meta name="robots" content="noindex, nofollow">{% endif %}
-  <link rel="icon" type="image/svg+xml" href="{% static 'accounts/favicon.svg' %}?v=20261125e">
+  <link rel="icon" type="image/svg+xml" href="{% static 'accounts/favicon.svg' %}?v=20261202a">
   <title>{% block title %}Barangay Connect{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'accounts/ui/portal.css' %}?v=20261125e">
-  <link rel="stylesheet" href="{% static 'accounts/theme.css' %}?v=20261125e">
-  <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=20261125e">
-  <link rel="stylesheet" href="{% static 'accounts/resident.css' %}?v=20261125e">
-  <link rel="stylesheet" href="{% static 'documents/documents.css' %}?v=20261125e">
-  <link rel="stylesheet" href="{% static 'accounts/site-motion.css' %}?v=20261125e">
+  <link rel="stylesheet" href="{% static 'accounts/ui/portal.css' %}?v=20261202a">
+  <link rel="stylesheet" href="{% static 'accounts/theme.css' %}?v=20261202a">
+  <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=20261202a">
+  <link rel="stylesheet" href="{% static 'accounts/resident.css' %}?v=20261202a">
+  <link rel="stylesheet" href="{% static 'documents/documents.css' %}?v=20261202a">
+  <link rel="stylesheet" href="{% static 'accounts/site-motion.css' %}?v=20261202a">
   {% block extra_head %}{% endblock %}
-  <script type="module" src="{% static 'accounts/ui/portal.js' %}?v=20261125e"></script>
+  <script type="module" src="{% static 'accounts/ui/portal.js' %}?v=20261202a"></script>
 </head>
 <body class="{% if user.is_authenticated and not is_showcase %}is-portal{% else %}is-public{% endif %}{% if is_showcase %} is-showcase{% endif %}{% block body_class %}{% endblock %}">
   {% with current_url_name=request.resolver_match.url_name|default:'' current_app_name=request.resolver_match.app_name|default:'' %}
-  <div class="page-scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
   {% if user.is_authenticated and not is_showcase %}
   <aside class="portal-sidebar" aria-label="Community portal">
@@ -45,7 +44,7 @@
         {% endif %}
         <div><strong>{{ user.get_full_name }}</strong><span>{{ user.role_label }} account</span></div>
       </div>
-      <form method="post" action="{% url 'logout' %}" class="sidebar-logout">{% csrf_token %}<button type="submit">{% include 'accounts/animated_icon.html' with icon='log-out' only %}Sign out</button></form>
+      <form method="post" action="{% url 'logout' %}" class="sidebar-logout">{% csrf_token %}<button type="submit">{% include 'accounts/ui_icon.html' with name='log-out' %}<span>Sign out</span></button></form>
     </div>
   </aside>
   {% endif %}
@@ -56,17 +55,17 @@
       {% if user.is_authenticated %}<nav class="portal-breadcrumb" aria-label="Breadcrumb">Barangay Connect <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}{% if 'profile' in current_url_name %}My profile{% elif current_app_name == 'documents' %}Document requests{% else %}Overview{% endif %}{% endblock %}</strong></nav><div class="header-date"><time datetime="{% now 'Y-m-d' %}">{% now "D, M j, Y" %}</time><span class="account-role">{% include 'accounts/ui_icon.html' with name='shield' %}{{ user.role_label }} portal</span></div>{% else %}<span class="header-tagline">Online barangay services and document tracking</span>{% endif %}
       <nav class="site-nav" aria-label="Main navigation">
         {% if user.is_authenticated %}
-          <a href="{% url 'dashboard' %}"{% if 'dashboard' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/animated_icon.html' with icon='home' only %}Overview</a>
+          <a href="{% url 'dashboard' %}"{% if 'dashboard' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='home' %}<span>Overview</span></a>
           {% if user.is_staff %}
-          <a href="{% url 'documents:manage_list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='clipboard' %}Queue</a>
+          <a href="{% url 'documents:manage_list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='clipboard' %}<span>Queue</span></a>
           {% else %}
-          <a href="{% url 'documents:list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='document' %}Requests</a>
+          <a href="{% url 'documents:list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='document' %}<span>Requests</span></a>
           {% endif %}
-          <a href="{% url 'profile' %}"{% if 'profile' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/animated_icon.html' with icon='user' only %}Profile</a>
-          <a href="{% url 'dashboard' %}#portal-help">{% include 'accounts/ui_icon.html' with name='help' %}Help</a>
+          <a href="{% url 'profile' %}"{% if 'profile' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='user' %}<span>Profile</span></a>
+          <a href="{% url 'dashboard' %}#portal-help">{% include 'accounts/ui_icon.html' with name='help' %}<span>Help</span></a>
         {% else %}
-          <a href="{% url 'login' %}"{% if current_url_name == 'login' %} aria-current="page"{% endif %}>{% include 'accounts/animated_icon.html' with icon='log-in' only %}Sign in</a>
-          <a href="{% url 'register' %}"{% if current_url_name == 'register' %} aria-current="page"{% endif %}>{% include 'accounts/animated_icon.html' with icon='user-plus' only %}Register</a>
+          <a href="{% url 'login' %}"{% if current_url_name == 'login' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='log-in' %}<span>Sign in</span></a>
+          <a href="{% url 'register' %}"{% if current_url_name == 'register' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='user-plus' %}<span>Register</span></a>
         {% endif %}
       </nav>
     </div>

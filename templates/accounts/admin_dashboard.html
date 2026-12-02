@@ -1,42 +1,47 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Admin dashboard | Barangay Connect{% endblock %}
 {% block content %}
-<section class="hero">
-  <canvas class="barangay-atmosphere-canvas" data-barangay-atmosphere aria-hidden="true"></canvas>
-  <div class="hero-copy">
-    <span class="hero-status-pill"><span class="hero-status-dot" aria-hidden="true"></span>Admin dashboard</span>
-    <h1>Welcome, <strong>{{ user.get_full_name }}</strong></h1>
-    <p>Review incoming resident document requests, verify purposes, and monitor barangay enrollment from one workspace.</p>
-    <div class="hero-actions">
-      <a class="button button-champagne" href="{% url 'documents:manage_list' %}?status=Pending">Pending queue ({{ request_counts.pending_requests }})</a>
-      <a class="button button-ghost" href="{% url 'documents:manage_list' %}">All requests</a>
-    </div>
+<section class="portal-banner" aria-labelledby="admin-welcome-title">
+  <div class="portal-banner-copy">
+    <span class="portal-banner-role">Admin dashboard</span>
+    <h1 id="admin-welcome-title">Welcome, {{ user.get_full_name }}</h1>
+    <p>Review incoming resident document requests in order, post pickup remarks, and monitor active resident accounts.</p>
   </div>
-  <aside class="hero-glass-panel" aria-label="Live request queue overview">
-    <div class="hero-glass-header">
-      <h2>Live queue pulse</h2>
-      <span>{{ request_counts.total_requests }} total</span>
+  <div class="portal-banner-actions">
+    <a class="button" href="{% url 'documents:manage_list' %}?status=Pending">Pending queue ({{ request_counts.pending_requests }})</a>
+    <a class="button button-secondary" href="{% url 'documents:manage_list' %}">Open full request queue</a>
+  </div>
+</section>
+
+<section class="doc-summary-strip" aria-label="Live request queue overview">
+  <article class="doc-summary-item">
+    <span class="stat-icon warm-icon">{% include 'accounts/ui_icon.html' with name='clock' %}</span>
+    <div>
+      <p>Pending review</p>
+      <strong>{{ request_counts.pending_requests }}</strong>
     </div>
-    <div class="hero-glass-grid">
-      <div class="hero-glass-metric">
-        <span>Pending review</span>
-        <strong data-count-up="{{ request_counts.pending_requests }}">{{ request_counts.pending_requests }}</strong>
-      </div>
-      <div class="hero-glass-metric">
-        <span>Approved</span>
-        <strong data-count-up="{{ request_counts.approved_requests }}">{{ request_counts.approved_requests }}</strong>
-      </div>
-      <div class="hero-glass-metric">
-        <span>Completed</span>
-        <strong data-count-up="{{ request_counts.completed_requests }}">{{ request_counts.completed_requests }}</strong>
-      </div>
-      <div class="hero-glass-metric">
-        <span>Active residents</span>
-        <strong data-count-up="{{ active_residents }}">{{ active_residents }}</strong>
-      </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon success-icon">{% include 'accounts/ui_icon.html' with name='check' %}</span>
+    <div>
+      <p>Approved</p>
+      <strong>{{ request_counts.approved_requests }}</strong>
     </div>
-    <a class="button button-white" href="{% url 'documents:manage_list' %}">Open full request queue</a>
-  </aside>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='shield' %}</span>
+    <div>
+      <p>Completed</p>
+      <strong>{{ request_counts.completed_requests }}</strong>
+    </div>
+  </article>
+  <article class="doc-summary-item">
+    <span class="stat-icon">{% include 'accounts/ui_icon.html' with name='people' %}</span>
+    <div>
+      <p>Active residents</p>
+      <strong>{{ active_residents }}</strong>
+    </div>
+  </article>
 </section>
 
 <section class="card doc-dashboard-card" x-data="dashboardFilter">
@@ -57,7 +62,7 @@
         <button type="button" class="doc-filter-pill" x-bind:aria-pressed="docType === 'Barangay Business Clearance'" x-on:click="docType = 'Barangay Business Clearance'" aria-pressed="false">Business</button>
       </div>
       <label class="sr-only" for="admin-pending-filter">Filter pending queue</label>
-      <input id="admin-pending-filter" type="search" x-model="query" placeholder="Search resident, document, or REQ ID">
+      <input id="admin-pending-filter" type="search" x-model="query" placeholder="Search resident, document, or REQ ID…">
     </div>
     <p class="doc-dashboard-count" x-text="(query.trim() || docType !== 'all') ? `Showing ${visibleCount} matching pending ${visibleCount === 1 ? 'request' : 'requests'}` : 'Showing {{ pending_queue|length }} oldest pending submission{% if pending_queue|length != 1 %}s{% endif %}'">Showing {{ pending_queue|length }} oldest pending submission{% if pending_queue|length != 1 %}s{% endif %}</p>
     <ul class="doc-mini-list">
@@ -123,7 +128,7 @@
     <p>Keep your barangay official profile details current so residents know who verified and processed their document requests.</p>
     <div class="card-actions">
       <a class="button button-sm" href="{% url 'profile' %}">View profile</a>
-      <a class="button button-ghost button-sm" href="{% url 'edit_profile' %}">Edit profile</a>
+      <a class="button button-secondary button-sm" href="{% url 'edit_profile' %}">Edit profile</a>
     </div>
   </section>
 </div>
