@@ -1,0 +1,34 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Remove announcement | Barangay Connect{% endblock %}
+{% block breadcrumb %}Remove announcement{% endblock %}
+{% block content %}
+<a class="doc-back-link" href="{% url 'announcements:detail' announcement.pk %}">
+  {% include 'accounts/ui_icon.html' with name='arrow-left' %}
+  Back to announcement
+</a>
+
+<section class="card doc-confirm-card">
+  <h1>Remove this announcement?</h1>
+  <p class="muted">Removing this notice permanently deletes it from the announcements feed.</p>
+
+  <div class="doc-confirm-summary">
+    <div class="detail-row"><span>Headline</span><strong>{{ announcement.title }}</strong></div>
+    <div class="detail-row"><span>Category</span><strong>{{ announcement.category }}</strong></div>
+    <div class="detail-row"><span>Published</span><strong>{{ announcement.posted_at|date:"M j, Y · g:i A" }}</strong></div>
+    {% if announcement.author %}
+      <div class="detail-row"><span>Author</span><strong>{{ announcement.author.get_full_name }}</strong></div>
+    {% endif %}
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="actions">
+      <button class="button button-danger-solid" type="submit">
+        {% include 'accounts/ui_icon.html' with name='trash' %}
+        Yes, remove announcement
+      </button>
+      <a class="button button-secondary" href="{% url 'announcements:detail' announcement.pk %}">Keep announcement</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Notifications | Barangay Connect{% endblock %}
+{% block breadcrumb %}Notifications{% endblock %}
+{% block content %}
+<div class="doc-page-header">
+  <div>
+    <h1>In-app notifications</h1>
+    <p>Real-time updates when barangay staff process your requests, update concern reports, or post official announcements.</p>
+  </div>
+  {% if counts.unread_notifications %}
+    <form method="post" action="{% url 'announcements:notifications_read_all' %}">
+      {% csrf_token %}
+      <button class="button button-secondary" type="submit">
+        {% include 'accounts/ui_icon.html' with name='check' %}
+        Mark all read ({{ counts.unread_notifications }})
+      </button>
+    </form>
+  {% endif %}
+</div>
+
+<section class="doc-toolbar" aria-label="Filter notifications">
+  <nav class="doc-filter-pills" aria-label="Filter notifications by read status">
+    <a class="doc-filter-pill" href="{% url 'announcements:notifications' %}"{% if selected_filter == 'all' %} aria-current="true"{% endif %}>
+      All <span>({{ counts.total_notifications }})</span>
+    </a>
+    <a class="doc-filter-pill" href="{% url 'announcements:notifications' %}?filter=unread"{% if selected_filter == 'unread' %} aria-current="true"{% endif %}>
+      Unread <span>({{ counts.unread_notifications }})</span>
+    </a>
+  </nav>
+  <a class="button button-secondary button-sm" href="{% url 'announcements:list' %}">View announcements</a>
+</section>
+
+<section class="card doc-table-card">
+  {% if notifications %}
+    <ul class="notification-list">
+      {% for item in notifications %}
+        <li class="notification-item{% if not item.is_read %} is-unread{% endif %}">
+          <div class="notification-body">
+            <div class="announcement-meta">
+              <span class="announcement-badge{% if not item.is_read %} is-pin{% endif %}">{{ item.category }}</span>
+              {% if not item.is_read %}<span class="status-badge status-pending">Unread</span>{% endif %}
+              <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"M j, Y · g:i A" }}</time>
+            </div>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.message }}</p>
+          </div>
+          <div class="notification-actions">
+            {% if item.link_url %}
+              <form method="post" action="{% url 'announcements:notification_read' item.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="open" value="1">
+                <button class="button button-sm" type="submit">Open</button>
+              </form>
+            {% endif %}
+            {% if not item.is_read %}
+              <form method="post" action="{% url 'announcements:notification_read' item.pk %}">
+                {% csrf_token %}
+                <button class="button button-secondary button-sm" type="submit">Mark read</button>
+              </form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif selected_filter == 'unread' %}
+    <div class="doc-empty-state">
+      <span class="doc-empty-icon">{% include 'accounts/ui_icon.html' with name='check' %}</span>
+      <h2>All caught up</h2>
+      <p>You have no unread notifications right now.</p>
+      <a class="button button-secondary" href="{% url 'announcements:notifications' %}">Show all notifications</a>
+    </div>
+  {% else %}
+    <div class="doc-empty-state">
+      <span class="doc-empty-icon">{% include 'accounts/ui_icon.html' with name='bell' %}</span>
+      <h2>No notifications yet</h2>
+      <p>When barangay officials post announcements or update the status of your requests and concerns, alerts will appear here.</p>
+      <a class="button button-secondary" href="{% url 'announcements:list' %}">Browse announcements</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

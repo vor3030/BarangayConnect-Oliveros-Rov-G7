@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="{% static 'accounts/resident.css' %}?v=20261202c">
   <link rel="stylesheet" href="{% static 'documents/documents.css' %}?v=20261202c">
   <link rel="stylesheet" href="{% static 'concerns/concerns.css' %}?v=20261202d">
+  <link rel="stylesheet" href="{% static 'announcements/announcements.css' %}?v=20261202e">
   <link rel="stylesheet" href="{% static 'accounts/site-motion.css' %}?v=20261202c">
   {% block extra_head %}{% endblock %}
   <script type="module" src="{% static 'accounts/ui/portal.js' %}?v=20261202c"></script>
@@ -35,6 +36,8 @@
       <a href="{% url 'documents:list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='document' %}<span>Document requests</span></a>
       <a href="{% url 'concerns:list' %}"{% if current_app_name == 'concerns' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='flag' %}<span>Community concerns</span></a>
       {% endif %}
+      <a href="{% url 'announcements:list' %}"{% if current_app_name == 'announcements' and 'notification' not in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='megaphone' %}<span>Announcements</span></a>
+      <a href="{% url 'announcements:notifications' %}"{% if 'notification' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='bell' %}<span>Notifications</span>{% if unread_notification_count %}<span class="nav-badge" aria-label="{{ unread_notification_count }} unread">{{ unread_notification_count }}</span>{% endif %}</a>
       <a href="{% url 'profile' %}"{% if 'profile' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='user' %}<span>My profile</span></a>
       <a href="{% url 'dashboard' %}#portal-help">{% include 'accounts/ui_icon.html' with name='help' %}<span>Help desk</span></a>
       {% if user.is_superuser %}<a href="{% url 'admin:accounts_user_changelist' %}">{% include 'accounts/ui_icon.html' with name='people' %}<span>Manage residents</span></a>{% endif %}
@@ -56,7 +59,7 @@
   <header class="site-header">
     <div class="shell header-inner">
       <div class="header-brand">{% include 'accounts/brand.html' %}</div>
-      {% if user.is_authenticated %}<nav class="portal-breadcrumb" aria-label="Breadcrumb"><span translate="no">Barangay Connect</span> <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}{% if 'profile' in current_url_name %}My profile{% elif current_app_name == 'documents' %}Document requests{% elif current_app_name == 'concerns' %}Community concerns{% else %}Overview{% endif %}{% endblock %}</strong></nav><div class="header-date"><time datetime="{% now 'Y-m-d' %}">{% now "D, M j, Y" %}</time><span class="account-role">{% include 'accounts/ui_icon.html' with name='shield' %}{{ user.role_label }} portal</span></div>{% else %}<span class="header-tagline">Online barangay services and document tracking</span>{% endif %}
+      {% if user.is_authenticated %}<nav class="portal-breadcrumb" aria-label="Breadcrumb"><span translate="no">Barangay Connect</span> <span aria-hidden="true">/</span> <strong>{% block breadcrumb %}{% if 'profile' in current_url_name %}My profile{% elif current_app_name == 'documents' %}Document requests{% elif current_app_name == 'concerns' %}Community concerns{% elif current_app_name == 'announcements' %}Announcements{% else %}Overview{% endif %}{% endblock %}</strong></nav><div class="header-date"><time datetime="{% now 'Y-m-d' %}">{% now "D, M j, Y" %}</time><a class="header-bell" href="{% url 'announcements:notifications' %}" aria-label="Notifications{% if unread_notification_count %} ({{ unread_notification_count }} unread){% endif %}">{% include 'accounts/ui_icon.html' with name='bell' %}<span class="sr-only">Notifications</span>{% if unread_notification_count %}<span class="header-bell-count">{{ unread_notification_count }}</span>{% endif %}</a><span class="account-role">{% include 'accounts/ui_icon.html' with name='shield' %}{{ user.role_label }} portal</span></div>{% else %}<span class="header-tagline">Online barangay services and document tracking</span>{% endif %}
       <nav class="site-nav" aria-label="Main navigation">
         {% if user.is_authenticated %}
           <a href="{% url 'dashboard' %}"{% if 'dashboard' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='home' %}<span>Overview</span></a>
@@ -67,8 +70,8 @@
           <a href="{% url 'documents:list' %}"{% if current_app_name == 'documents' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='document' %}<span>Requests</span></a>
           <a href="{% url 'concerns:list' %}"{% if current_app_name == 'concerns' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='flag' %}<span>Concerns</span></a>
           {% endif %}
+          <a href="{% url 'announcements:list' %}"{% if current_app_name == 'announcements' and 'notification' not in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='megaphone' %}<span>Notices</span></a>
           <a href="{% url 'profile' %}"{% if 'profile' in current_url_name %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='user' %}<span>Profile</span></a>
-          <a href="{% url 'dashboard' %}#portal-help">{% include 'accounts/ui_icon.html' with name='help' %}<span>Help</span></a>
         {% else %}
           <a href="{% url 'login' %}"{% if current_url_name == 'login' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='log-in' %}<span>Sign in</span></a>
           <a href="{% url 'register' %}"{% if current_url_name == 'register' %} aria-current="page"{% endif %}>{% include 'accounts/ui_icon.html' with name='user-plus' %}<span>Register</span></a>

@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
+from announcements.models import Announcement
 from concerns.models import ConcernReport
 from concerns.views import summarize_concerns
 from documents.models import DocumentRequest
@@ -103,6 +104,7 @@ def resident_dashboard(request):
         "recent_requests": resident_requests[:4],
         "concern_counts": summarize_concerns(resident_concerns),
         "recent_concerns": resident_concerns[:3],
+        "latest_announcements": Announcement.objects.select_related("author")[:2],
     }
     return render(request, "accounts/resident_dashboard.html", context)
 
