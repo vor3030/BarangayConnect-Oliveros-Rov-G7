@@ -1,15 +1,33 @@
 # Barangay Connect
 
-Barangay Connect is a Django web platform for a pilot barangay that moves essential barangay services online.
+**Live Deployment:** https://barangayconnect-6heu.onrender.com/  
+**Final SRS:** [BarangayConnect-Oliveros-Rov-G7-SRS.pdf](docs/BarangayConnect-Oliveros-Rov-G7-SRS.pdf)
+
+Barangay Connect is a deployed, security-hardened Django web platform for a pilot barangay that moves essential barangay services online.
 
 - **Project Development 1 (Standard Features):** Resident registration, case-insensitive email or username sign-in, sign-out, role-specific dashboards (Resident and Admin/Staff), and user profile viewing, editing, and profile photo upload.
 - **Project Development 2 (Core Feature – Vertical Slice):** **Online Document & Service Requests** with real-time status tracking, activity history logs, resident CRUD, and Admin/Staff review queue management backed by PostgreSQL/Supabase.
 - **Project Development 3 (Hardening of Core Features):** Server-side validation and business-rule hardening, custom `403`/`404`/`500` error pages, CSRF/XSS/security-header hardening, database `CheckConstraint`s & `select_related` optimization, fast local test database defaults (`ISS-03`), and an expanded Django automated test suite.
 - **Full SDD Core Feature Suite:** **Community Concern Reporting** (`concerns`), **System Announcements & In-App Notifications** (`announcements`), **Records & History Logbook** (`records`), and **Reporting & Analytics Dashboard** (`analytics`), each implemented, hardened, and tested on dedicated feature branches.
+- **Project Development 4 (Production Deployment & Final SRS):** Public HTTPS deployment on **Render** (Docker + Gunicorn + WhiteNoise) connected over SSL to **Supabase PostgreSQL 17** (with Row Level Security locked down on all 18 `public` tables), unified `/login/` admin hardening, brute-force throttling + strict CSP, and the as-built Final SRS.
 
-See the [Project Development 3 Hardening Report](docs/BarangayConnect-Oliveros-Rov-G7-PD3.pdf) and [Project Development 2 Completion Report](docs/BarangayConnect-Oliveros-Rov-G7-PD2.pdf) for full architecture notes, hardening evidence, test results, branch/PR history, and evaluator test accounts.
+See the [Final Software Requirements Specification (SRS)](docs/BarangayConnect-Oliveros-Rov-G7-SRS.pdf), [Project Development 3 Hardening Report](docs/BarangayConnect-Oliveros-Rov-G7-PD3.pdf), and [Project Development 2 Completion Report](docs/BarangayConnect-Oliveros-Rov-G7-PD2.pdf) for full requirements, architecture, ERD, data dictionary, hardening evidence, and test results.
 
-## Core Feature: Online Document & Service Requests
+## Live Deployment & Test Accounts
+
+- **Deployment Link:** https://barangayconnect-6heu.onrender.com/
+- **Health Check:** https://barangayconnect-6heu.onrender.com/healthz/
+
+> **Note for Evaluators:** Render's free tier spins down after inactivity. The very first visit to the deployment link may take ~30–45 seconds to wake up; subsequent pages load immediately. Both test accounts below are active in the hosted Supabase database with sample document requests already pre-loaded.
+
+| Role | Username | Email | Test Password | Landing Portal |
+|---|---|---|---|---|
+| **Admin / Staff** | `staff_demo` | `staff.demo@barangayconnect.local` | `StaffTest#2026` | `/dashboard/admin/` |
+| **Resident** | `resident_demo` | `resident.demo@barangayconnect.local` | `ResidentTest#2026` | `/dashboard/resident/` |
+
+Sign in at https://barangayconnect-6heu.onrender.com/login/ using either the **Username** or **Email** above.
+
+## Core Features & Capabilities
 
 Residents can request standard barangay documents online without waiting in line at the barangay hall, while barangay officials/staff process incoming applications through a dedicated review queue.
 
@@ -41,8 +59,11 @@ Residents can request standard barangay documents online without waiting in line
 | Admin / Staff | `/analytics/` & `/analytics/export/` | View strictly staff-only (BR-06) Chart.js visualizations and KPI summaries for document demand by type, average concern resolution turnaround time, concern hotspots, and 6-month user registration trends |
 
 ### Database Models
-- **`documents.DocumentRequest`**: Stores `user` (`ForeignKey` → `accounts.User`), `document_type`, `purpose`, `copies` (DB `CheckConstraint` 1–5), `notes`, `status` (default `'Pending'`), `reviewed_by` (`ForeignKey` → `accounts.User`, nullable), `staff_remarks`, `created_at`, `updated_at`, and `processed_at`, plus a PostgreSQL partial `UniqueConstraint` preventing duplicate `Pending` requests per `(user, document_type)`.
-- **`documents.DocumentRequestLog`**: Stores `request` (`ForeignKey` → `DocumentRequest`), `changed_by` (`ForeignKey` → `accounts.User`), `previous_status`, `new_status`, `note`, and `changed_at` for real-time tracking history.
+- **`accounts.User` & `accounts.ProfilePhoto`**: Custom user accounts with case-insensitive unique `email` and `username` constraints (BR-08), `full_name`, `contact_number`, role flags (`is_staff`, `is_superuser`), and sanitized `256x256` JPEG profile photo binaries.
+- **`documents.DocumentRequest` & `documents.DocumentRequestLog`**: Online certificate requests (`REQ-YYYY-NNNN`), `CheckConstraint`s (1–5 copies, non-empty purpose, valid status), partial `UniqueConstraint` preventing duplicate active `Pending` requests per `(user, document_type)`, and chronological status history logs.
+- **`concerns.ConcernReport` & `concerns.ConcernReportLog`**: Community issue reports (`RPT-YYYY-NNNN`) enforcing mandatory description, location tag, and EXIF-stripped JPEG photo evidence (`BR-02`), `resolved_at` timestamp constraints (`BR-07`), and chronological status logs.
+- **`announcements.Announcement` & `announcements.Notification`**: Staff-authored official notices with pinning and transactional per-user in-app notifications (`link_url` sanitized to relative internal paths).
+- **`records.ActivityLog`**: Staff-only cross-module audit trail with denormalized actor snapshots across Accounts, Documents, Concerns, and Announcements.
 
 ## Local Setup
 
@@ -81,14 +102,15 @@ Apply database migrations, create an Admin superuser, and start the development 
 
 ## Interactive Frontend
 
-The frontend uses server-rendered Django templates, plain CSS, and lightweight JavaScript (no React), styled with a bright daylight **CIT University Maroon & Gold** civic design system (see [DESIGN.md](DESIGN.md) and [docs/design-system.md](docs/design-system.md)). The `esbuild` pipeline bundles only `Alpine.js`, `Chart.js` (lazy-loaded on the Admin dashboard), and the self-hosted `Manrope Variable` font. Forms, navigation, status filters, and document workflows remain fully usable without JavaScript and respect `prefers-reduced-motion`.
+The frontend uses server-rendered Django templates, plain CSS, and lightweight JavaScript (no React), styled with a bright daylight **CIT University Maroon & Gold** civic design system (see [DESIGN.md](DESIGN.md) and [docs/design-system.md](docs/design-system.md)). The `esbuild` pipeline bundles only `Alpine.js`, `Chart.js` (lazy-loaded on the Admin and Reporting & Analytics dashboards), and the self-hosted `Manrope Variable` font. Forms, navigation, status filters, and document workflows remain fully usable without JavaScript and respect `prefers-reduced-motion`.
 
 ## Verification & Tests
 
-Run Django system checks and the full automated test suite (43 tests covering `accounts` standard features and `documents` core feature CRUD, server-side validation, business rules, role/ownership access control, CSRF/XSS protection, custom `403`/`404`/`500` error pages, database constraints, atomic rollbacks, and query optimization):
+Run Django system checks (including production deployment security checks) and the full automated test suite (**68 tests** across `accounts` (21), `documents` (24), `concerns` (10), `announcements` (6), `records` (4), and `analytics` (3) covering standard features, all core workflows, BR-01 through BR-08, role/ownership access control, auth throttling, strict CSP/CSRF/XSS protection, custom `403`/`404`/`500` error pages, database constraints, atomic rollbacks, and query optimization):
 
 ```powershell
 .\venv\Scripts\python.exe manage.py check
+$env:DJANGO_DEBUG = "False"; .\venv\Scripts\python.exe manage.py check --deploy
 .\venv\Scripts\python.exe manage.py test
 ```
 
@@ -105,28 +127,28 @@ $env:DJANGO_TEST_USE_POSTGRES = "True"
 .\venv\Scripts\python.exe manage.py test
 ```
 
-For end-to-end Playwright browser tests (build the frontend assets first):
+For end-to-end Playwright browser tests (**9 tests** across `accounts_ui`, `documents_ui`, and `core_features_ui`, verifying live UI workflows, Chart.js rendering, photo upload, reduced motion, zero console/CSP errors, and zero 390px mobile overflow; build frontend assets first):
 
 ```powershell
 .\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\venv\Scripts\python.exe -m playwright install chromium
-.\venv\Scripts\python.exe manage.py test browser_tests.accounts_ui browser_tests.documents_ui
+.\venv\Scripts\python.exe manage.py test browser_tests.accounts_ui browser_tests.documents_ui browser_tests.core_features_ui
 ```
 
 To use an installed Microsoft Edge instead of downloading Chromium, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'`.
 
-## Deploying to Render
+## Deployment Steps Followed (Render + Supabase)
 
-This repository includes a two-stage [Dockerfile](Dockerfile) (Node.js frontend build + Python 3.14 / Gunicorn / WhiteNoise runtime) and a [render.yaml](render.yaml) Blueprint for Render.
+This repository deploys cleanly from the `main` branch via a two-stage [Dockerfile](Dockerfile) (Node.js 24 esbuild frontend build + Python 3.14 / Gunicorn / WhiteNoise runtime running as non-root `appuser`) and a [render.yaml](render.yaml) Blueprint.
 
-1. Push your branch (or merge into `main`) on GitHub.
-2. In Render, create a new **Web Service** with **Runtime: Docker** (or create a **Blueprint** using `render.yaml`).
-3. Configure Environment Variables in Render:
-   - `DJANGO_DEBUG`: `False`
-   - `DJANGO_SECRET_KEY`: a fresh random secret key (do not reuse your local `.env` key)
-   - `DATABASE_URL`: your staging PostgreSQL connection URL (for **Supabase**, use the IPv4 **Session Pooler** connection string on port `5432`, not the IPv6-only direct host), **or** set `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT`
-   - `POSTGRES_SSLMODE`: `require`
-   - `DJANGO_ALLOWED_HOSTS` / `DJANGO_CSRF_TRUSTED_ORIGINS`: optional for Render's default `*.onrender.com` URL (auto-configured from `RENDER_EXTERNAL_HOSTNAME`); set them if you attach a custom domain.
-   - `DJANGO_ADMIN_URL`: optional custom Django Admin path prefix (defaults to `admin/`; set a private path such as `console-9a2f/` to return `404` at `/admin`). Note that Django Admin is strictly restricted to authenticated superusers via the unified `/login/` flow (non-superusers receive `403`).
-4. Deploy. On startup, the container runs `python manage.py migrate --noinput` and starts Gunicorn on `$PORT`.
-5. Create an Admin superuser once against your staging database (Render's free plan does not include an interactive Shell tab, so run `manage.py createsuperuser` from your machine pointed temporarily at the staging `DATABASE_URL`).
+1. **Provisioned Hosted PostgreSQL on Supabase:** Created the `BarangayConnect` Supabase PostgreSQL 17 project (`ap-northeast-1`) and copied its IPv4 **Session Pooler** connection string (`port 5432`) for Render compatibility with SSL (`POSTGRES_SSLMODE=require`).
+2. **Configured Production Django Settings:** Hardened `barangay_connect/settings.py` so `DJANGO_DEBUG=False` activates `SECURE_PROXY_SSL_HEADER`, HTTPS redirects (exempting `/healthz/`), 1-year HSTS, `HttpOnly`/`Secure` session & CSRF cookies, strict `Content-Security-Policy` + `Permissions-Policy` + `X-Frame-Options: DENY`, WhiteNoise compressed static asset serving (`collectstatic --noinput` baked into the Docker image), and automatic `RENDER_EXTERNAL_HOSTNAME` binding for `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
+3. **Connected Render Web Service to `main`:** Created a Render Web Service linked to `BarangayConnect-Oliveros-Rov-G7` (`branch: main`, `Runtime: Docker`, health check path `/healthz/`) and set production environment variables in Render's dashboard (never committed to Git):
+   - `DJANGO_DEBUG=False`
+   - `DJANGO_SECRET_KEY` (generated unique production secret)
+   - `DATABASE_URL` (Supabase IPv4 Session Pooler URI)
+   - `POSTGRES_SSLMODE=require`
+   - Optional: `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` (auto-populated from `RENDER_EXTERNAL_HOSTNAME`), and `DJANGO_ADMIN_URL` (optional custom prefix; `/admin/` is already restricted strictly to authenticated superusers via unified `/login/`).
+4. **Deployed & Applied Migrations:** Triggered the Render Docker build from `main`. On container startup, `Dockerfile` automatically executes `python manage.py migrate --noinput` against Supabase PostgreSQL and launches `gunicorn barangay_connect.wsgi:application --bind 0.0.0.0:$PORT`.
+5. **Hardened Supabase Database Security:** Enabled default-deny Row Level Security (RLS) on all **18 / 18** tables in the `public` schema, revoked all PostgREST `anon` and `authenticated` table/sequence grants (plus `ALTER DEFAULT PRIVILEGES`), and confirmed **0 Critical / 0 Warning** issues in Supabase Security Advisor.
+6. **Provisioned Evaluator Accounts & Verified Live HTTPS:** Created the Admin Superuser and dedicated `staff_demo` / `resident_demo` evaluator accounts against the hosted Supabase database, then verified live over HTTPS at https://barangayconnect-6heu.onrender.com/ (custom branded `404` page, `/healthz/` returning `ok`, 15/15 static assets `200 OK`, role-based portals, security headers, and zero console/CSP errors).
